@@ -63,6 +63,11 @@ header .meta b{color:var(--ink);font-weight:600}
 .chip:hover{background:var(--band)}
 .chip[aria-pressed="true"]{background:var(--blue-soft); color:var(--blue); border-color:var(--blue)}
 #print{margin-left:0; color:var(--blue); border-color:var(--blue)}
+#share{color:#fff; background:var(--blue); border-color:var(--blue)}
+a.chip{text-decoration:none}
+#toast{position:fixed; left:50%; bottom:48px; transform:translateX(-50%); z-index:50;
+  background:var(--ink); color:#fff; padding:9px 14px; border-radius:8px; font-size:13px;
+  max-width:90vw; display:none}
 select.chip{padding:4px 6px}
 
 /* ---------- layout ---------- */
@@ -383,6 +388,8 @@ footer .v{font-weight:600}
   </span>
   <button class="chip" id="clear">Clear all</button>
   <button class="chip" id="print" title="Save as PDF or print the advisory record">Advisory record</button>
+  <button class="chip" id="share" title="Copies a link and a plain-text summary of your plan, without your name or student number">Copy my plan</button>
+  <a class="chip" href="help.html" target="_blank" rel="noopener">Ask a question</a>
 </div>
 
 <div class="keybar">
@@ -410,6 +417,8 @@ footer .v{font-weight:600}
   <section class="print-only" id="printout"></section>
 </main>
 
+<div id="toast" role="status"></div>
+
 <footer>
   <div><span class="k">Avg (WAM)</span><span class="v" id="sGpa">—</span></div>
   <div><span class="k">May</span><span class="v" id="sMay">0</span></div>
@@ -421,6 +430,7 @@ footer .v{font-weight:600}
 </footer>
 
 <script>/*__RA_ENGINE__*/</script>
+<script>/*__PLAN_SHARE__*/</script>
 <script>
 const PAYLOAD = /*__PAYLOAD__*/null;
 const PARITY  = /*__PARITY__*/null;
@@ -517,11 +527,7 @@ const VERDICT = {
 /* build reg_advisor's transcript index from entered marks, then overlay the
    year/semester context the student set (or that we derived). */
 function tx(){
-  const t = RA.indexMarks(marks, modMap(), passMark(), prog().equivalences, 7);
-  t.year_of_study = student.yearOfStudy;
-  t.semestersRegistered = student.semestersRegistered;
-  t.semesters_registered = student.semestersRegistered;
-  return t;
+  return PLAN.transcript(RA, prog(), marks, student.yearOfStudy, student.semestersRegistered);
 }
 
 function setMark(code, v){
@@ -1258,6 +1264,39 @@ whoNum .addEventListener("input", () => { who.number = whoNum.value.trim(); buil
 
 document.getElementById("print").addEventListener("click", () => window.print());
 
+/* ---- share: a link and a plain-text summary, never the name or number ---- */
+function shareState(){
+  return {prog:progCode, year:student.yearOfStudy, sems:student.semestersRegistered,
+          marks, plan:[...plan], picks};
+}
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 5000);
+}
+document.getElementById("share").addEventListener("click", async () => {
+  const link = location.href.split("#")[0] + "#" + PLAN.encode(shareState());
+  const text = PLAN.report(RA, PAYLOAD, shareState(), link);
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Copied. Paste it into your email or chatbot. Your name and student number are not included.");
+  }catch(_){
+    window.prompt("Copy this text:", text);
+  }
+});
+
+/* Opening a shared link restores that plan. */
+(function restore(){
+  const st = PLAN.decode(location.hash, PAYLOAD);
+  if(!st || !st.prog) return;
+  progCode = st.prog; progSel.value = progCode; fillYearOptions();
+  Object.assign(marks, st.marks); st.plan.forEach(c => plan.add(c)); Object.assign(picks, st.picks);
+  studentAuto = false;
+  student.yearOfStudy = st.year; student.semestersRegistered = st.sems;
+  syncStudentSelects();
+  if(st.problems.length) toast("Parts of this link were ignored: " + st.problems.join("; "));
+})();
+
 /* ------------------- parity: page vs reg_advisor engine ----------- */
 (function parity(){
   let pass = 0, total = 0;
@@ -1284,7 +1323,7 @@ document.getElementById("print").addEventListener("click", () => window.print())
 })();
 
 window.addEventListener("resize", drawLeaders);
-Object.assign(student, deriveStudent()); syncStudentSelects();
+if(studentAuto){ Object.assign(student, deriveStudent()); syncStudentSelects(); }
 render();
 </script>
 </body>
