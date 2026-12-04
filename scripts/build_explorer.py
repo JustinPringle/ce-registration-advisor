@@ -263,12 +263,17 @@ def main(argv: list[str]) -> int:
     cat = pl.load_catalogue(str(CATALOGUE))
     wanted = {c for p in programmes.values()
               for c in ((p["rules"].get("electives") or {}).get("options") or [])}
+    # The catalogue holds every listed elective ITS offers this year (reg_advisor's
+    # build_catalogue --programmes). A listed code missing from it is not offered,
+    # so a student cannot register it: leave it off the page, and say so loudly.
     missing = sorted(c for c in wanted if c not in cat)
     if missing:
-        sys.exit(f"elective options absent from the catalogue: {', '.join(missing)}\n"
-                 f"Either the code is wrong in the programme YAML or the ITS "
-                 f"extract predates it. A silent drop would hide an option from "
-                 f"every student, so this is a build failure.")
+        print(f"WARNING: not offered this year (absent from the catalogue), left off "
+              f"the elective lists: {', '.join(missing)}")
+        wanted -= set(missing)
+        for p in programmes.values():
+            el = p["rules"].get("electives") or {}
+            el["options"] = [c for c in el.get("options") or [] if c not in missing]
     elective_catalogue = {
         c: {"name": cat[c].get("name", c), "credits": cat[c].get("credits", 0),
             "level": cat[c].get("level"), "blocks": cat[c].get("blocks") or [1, 2]}

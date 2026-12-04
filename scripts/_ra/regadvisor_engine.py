@@ -16,6 +16,8 @@ from __future__ import annotations
 from typing import Any
 import re
 
+from standing_codes import result_of, PASSED, FAILED, REVIEW
+
 DEFAULT_CORE_LEN = 7
 
 
@@ -39,7 +41,6 @@ def code_level(code: str) -> int:
 
 # --- Transcript index -------------------------------------------------------
 def index_transcript(results: list[dict[str, Any]],
-                     pass_codes: set[str] | None = None,
                      pass_mark: float = 50,
                      core_len: int = DEFAULT_CORE_LEN,
                      equivalences: list[tuple[str, str]] | None = None) -> dict[str, Any]:
@@ -47,25 +48,34 @@ def index_transcript(results: list[dict[str, Any]],
     passed set, gpa (mean of passed marks), credits passed overall and by level,
     plus year_of_study / semesters_registered carried from the rows.
 
-    A row passes if result_code in pass_codes, or (no code) mark >= pass_mark.
-    Everything keys on the core code so re-sits collapse (best wins)."""
-    pass_codes = pass_codes or {"P", "PM"}
+    What a row means is standing_codes.result_of (D-ERS-19). Only a pass or a
+    failed attempt is indexed; a module whose result a person must read is
+    listed under `review`. Everything keys on the core code so re-sits collapse
+    (best wins)."""
     best: dict[str, dict[str, Any]] = {}
     attempts: dict[str, int] = {}
+    review: set[str] = set()
+    continuing: set[str] = set()      # ITS "F/ Continuing": still in progress
     for r in results or []:
         code = core_code(r.get("course_code") or r.get("code"), core_len)
         if not code:
             continue
         rc = str(r.get("result_code") or "").upper().strip()
+        if rc == "F/":
+            continuing.add(code)
         mark_raw = r.get("mark", r.get("finalMark"))
         try:
             mark = float(mark_raw)
         except (TypeError, ValueError):
             mark = None
-        # A not-yet-graded registration (no code, no mark) is not an attempt.
-        if not rc and mark is None:
+        # Not finished (no code and no mark, DE, F/ ...) or not counted (FW, FN)
+        # is not an attempt.
+        outcome = result_of(rc, mark, pass_mark)
+        if outcome == REVIEW:
+            review.add(code)
+        if outcome not in (PASSED, FAILED):
             continue
-        passed = (rc in pass_codes) or (not rc and mark is not None and mark >= pass_mark)
+        passed = outcome == PASSED
         attempts[code] = attempts.get(code, 0) + 1
         score = (1000 + (mark if mark is not None else pass_mark)) if passed else (mark or 0)
         cur = best.get(code)
@@ -102,6 +112,7 @@ def index_transcript(results: list[dict[str, Any]],
     # sitting is never counted twice -- this only widens the lookups (passed_set,
     # best) so completion and prerequisites recognise an articulation student's
     # twin. Symmetric: whichever twin was sat satisfies the requirement.
+    # completion.electives_from_tx keeps both sides of a core pair out of electives.
     for a, b in (equivalences or []):
         a, b = core_code(a, core_len), core_code(b, core_len)
         if a in passed_set and b not in passed_set:
@@ -119,7 +130,9 @@ def index_transcript(results: list[dict[str, Any]],
         blk = str(r.get("block") or "")
         if blk in ("1", "2"):
             sems.add((r.get("calendar_year"), blk))
-    return {"best": best, "attempts": attempts, "passed_set": passed_set,
+    review -= passed_set              # a later pass settles a result held for a person
+    return {"best": best, "attempts": attempts, "passed_set": passed_set, "review": review,
+            "continuing": continuing - passed_set,
             "gpa": gpa, "gpa_passed": gpa_passed, "credits_passed": credits_passed,
             "credits_by_level": credits_by_level, "year_of_study": yos,
             "semesters_registered": len(sems), "core_len": core_len}
@@ -133,6 +146,23 @@ def _best(tx: dict[str, Any], code: str) -> dict[str, Any] | None:
     return tx.get("best", {}).get(core_code(code, tx.get("core_len")))
 
 
+def repeat_as(curriculum: dict[str, Any], tx: dict[str, Any], code: str) -> str:
+    """The module the student takes for `code`: a failed augmented module is
+    repeated as its mainstream twin (`twins`, from the programme's
+    `equivalences`), since the augmented section is not re-offered. DECISION
+    (Justin Pringle, 2026-09-15): routing fires on the failure itself, or on the
+    twin already sat. No result yet, or either twin passed: `code` unchanged."""
+    main = (curriculum.get("twins") or {}).get(code)
+    if not main:
+        return code
+    aug_b, main_b = _best(tx, code), _best(tx, main)
+    if (aug_b and aug_b["passed"]) or (main_b and main_b["passed"]):
+        return code
+    sat_twin = tx.get("attempts", {}).get(core_code(main, tx.get("core_len")), 0) > 0
+    failed_aug = bool(aug_b) and aug_b.get("mark") is not None
+    return main if failed_aug or sat_twin else code
+
+
 # --- Prerequisite term evaluation -------------------------------------------
 def eval_term(term: Any, tx: dict[str, Any]) -> dict[str, Any]:
     """Evaluate ONE prerequisite term against the transcript index.
@@ -141,6 +171,7 @@ def eval_term(term: Any, tx: dict[str, Any]) -> dict[str, Any]:
       "CODE"                        course passed
       {"code","min_mark"}           passed AND best mark >= min_mark
       {"code","soft":True}          recommended only, never blocks
+      {"code","continuing":True}    passed, or marked "Continuing" (in progress)
       {"all":[...]} / [...]         AND
       {"any":[...]}                 OR
       {"any_n","of":[...]}          at least any_n satisfied
@@ -199,6 +230,11 @@ def eval_term(term: Any, tx: dict[str, Any]) -> dict[str, Any]:
         if term.get("soft"):
             return {"met": True, "soft": True, "label": term["code"] + " (rec)",
                     "missing": [] if _has(tx, term["code"]) else [term["code"]]}
+        if term.get("continuing"):
+            ok = (_has(tx, term["code"]) or
+                  core_code(term["code"], tx.get("core_len")) in tx.get("continuing", ()))
+            return {"met": ok, "soft": False, "label": term["code"] + " (or continuing)",
+                    "missing": [] if ok else [term["code"]]}
         b = _best(tx, term["code"])
         if term.get("min_mark") is not None:
             mm = term["min_mark"]
@@ -489,12 +525,15 @@ def completion_plan(curriculum: dict[str, Any], tx: dict[str, Any],
     could be, in the hypothetical), or it is a sem-1 module already attempted
     with a final mark inside the band, cleared at a later sitting. The later
     sitting is NOT part of the registered load -- it is written after the
-    semester being assessed.
+    semester being assessed. A module with no supplementary exam (GR22:
+    continuously assessed, listed in special_exam.no_supplementary) has no
+    later sitting.
     -> {completes, registered:[code], later_sitting:[{code, mark}], blocked:[code]}
     """
     r = {**DEFAULT_FINALIST, **(rule or {})}
     se = {**DEFAULT_FINALIST["special_exam"], **(r.get("special_exam") or {})}
     lo, hi = se.get("band", [40, 49])
+    no_supp = set(se.get("no_supplementary") or [])
     taken: list[str] = []
     later: list[dict[str, Any]] = []
     blocked: list[str] = []
@@ -511,7 +550,7 @@ def completion_plan(curriculum: dict[str, Any], tx: dict[str, Any],
         elif m.get("sem") == r.get("coregister_sem"):
             taken.append(m["code"])
             continue
-        if m.get("sem") == se.get("applies_to_sem"):
+        if m.get("sem") == se.get("applies_to_sem") and m["code"] not in no_supp:
             mark = (b or {}).get("mark")
             if b is not None and mark is not None and lo <= mark <= hi:
                 later.append({"code": m["code"], "mark": mark})
@@ -544,7 +583,8 @@ def finalist_route(curriculum: dict[str, Any], tx: dict[str, Any],
 # --- The four-bucket advice classifier --------------------------------------
 def eval_advice(curriculum: dict[str, Any], tx: dict[str, Any],
                 concession_gpa: float | None = None, max_missing: int | None = None,
-                concession_floor: float | None = None) -> dict[str, Any]:
+                concession_floor: float | None = None,
+                load: float | None = None) -> dict[str, Any]:
     """Classify every prescribed course into four buckets.
 
     Concession thresholds come from the programme's rules block
@@ -560,6 +600,12 @@ def eval_advice(curriculum: dict[str, Any], tx: dict[str, Any],
     timetable_clash     : registrable, but meets at the same time as a lower-level
                           module the student must take first (TTC-v1)
     passed              : already done
+
+    `load` is one normal semester's load. Given it, a student who can finish the
+    degree within two semesters (completion.finishes_in_two_semesters) may take
+    a module with its outstanding prerequisite when that runs in the same or an
+    earlier semester: can_register, with `coreq` (the reason) and `coreq_with`
+    (D-ERS-27). Without it, or for anyone else, nothing changes.
     """
     c = (curriculum.get("rules") or {}).get("concession") or {}
     if concession_gpa is None:
@@ -570,6 +616,9 @@ def eval_advice(curriculum: dict[str, Any], tx: dict[str, Any],
         concession_floor = c.get("prereq_floor", 45)
     out = {"can_register": [], "concession_possible": [], "cannot_register": [],
            "needs_review": [], "timetable_clash": [], "repeat_needed": [], "passed": []}
+    # Imported here: completion imports this module.
+    import completion as C
+    this_year = load is not None and C.finishes_in_two_semesters(curriculum, tx, 1, load)
     for mod in curriculum.get("modules", []):
         if mod.get("type") in ("free_elective", "core_elective", "elective"):
             continue
@@ -591,10 +640,17 @@ def eval_advice(curriculum: dict[str, Any], tx: dict[str, Any],
         carryable = all(carry_ok(t, tx, concession_floor)
                         for t in (mod.get("prereqs") or [])
                         if not eval_term(t, tx)["soft"])
-        if pc["met"]:
+        # Its own result is one a person must read (D-ERS-19).
+        own_review = core_code(mod["code"], tx.get("core_len")) in tx.get("review", ())
+        if own_review:
+            out["needs_review"].append(row)
+        elif pc["met"]:
             out["can_register"].append(row)
         elif has_review:
             out["needs_review"].append(row)
+        elif this_year and (with_ := _taken_with(curriculum, tx, mod, pc)):
+            out["can_register"].append({**row, "coreq_with": with_, "coreq":
+                "prerequisite taken at the same time: completes this year, D-ERS-27"})
         elif (fin := finalist_route(curriculum, tx, mod,
                                     (curriculum.get("rules") or {}).get("finalist"))):
             out["concession_possible"].append({**row, "finalist": fin})
@@ -604,6 +660,20 @@ def eval_advice(curriculum: dict[str, Any], tx: dict[str, Any],
         else:
             out["cannot_register"].append(row)
     return apply_timetable(curriculum, out)
+
+
+def _taken_with(curriculum: dict[str, Any], tx: dict[str, Any],
+                mod: dict[str, Any], pc: dict[str, Any]) -> list[str]:
+    """The missing prerequisites of `mod`, when taking every outstanding module
+    of the same or an earlier semester alongside it meets them all; else []."""
+    s = mod.get("sem")
+    alongside = {m["code"] for m in curriculum.get("modules", [])
+                 if isinstance(m.get("sem"), int) and isinstance(s, int)
+                 and m["sem"] <= s and m["code"] != mod["code"] and not _has(tx, m["code"])}
+    passed = tx.get("passed_set", set()) | {core_code(c, tx.get("core_len")) for c in alongside}
+    if not check_prereqs(mod, {**tx, "passed_set": passed})["met"]:
+        return []
+    return [c for c in pc["missing"] if c in alongside]
 
 
 # --- Curricular-analytics extras --------------------------------------------
@@ -678,24 +748,55 @@ def concession_evidence(curriculum: dict[str, Any], tx: dict[str, Any],
             "attempts": attempts, "missing": missing, "score": score, "recommendation": rec}
 
 
-# --- Probation load: a MINIMUM, not a cap -----------------------------------
-# A probation student must REGISTER at least 56 credits. This is the opposite
-# instrument to a ceiling, and the two were previously tangled in one table
-# (robot_system_logic.md §7 flags the same confusion in last year's code). No
-# standing carries a maximum: green, orange and red are all uncapped.
+# --- Probation load: a minimum AND a cap ------------------------------------
+# One number, rules.ers.probation_target (56): a probation student must pass it
+# (chart C1), must REGISTER at least it, and may register no more than it
+# without a person's review (D-ERS-15). Green and orange are capped by School
+# rule (b) when the programme sets the numbers (D-ERS-39, below).
 #
-# One exception, confirmed by the Programme Coordinator: a student who cannot
-# reach 56 but whose registration COMPLETES THE DEGREE -- counting a later
-# sitting, which is written after the semester and so is not part of the
-# registered load -- has the requirement reduced, on the coordinator's
-# signature. A student under 56 who cannot complete is not blocked from
-# registering: they register, and the shortfall surfaces as a negative term
-# decision at the end of the semester.
+# One exception to the minimum, confirmed by the Programme Coordinator: a
+# student who cannot reach 56 but whose registration COMPLETES THE DEGREE --
+# counting a later sitting, which is written after the semester and so is not
+# part of the registered load -- has the requirement reduced, on the
+# coordinator's signature. A student under 56 who cannot complete is not
+# blocked from registering: they register, and the shortfall surfaces as a
+# negative term decision at the end of the semester.
 DEFAULT_LOAD: dict[str, Any] = {
-    "probation_min": 56,
     "probation_statuses": ["red"],
     "completion_reduces": True,
 }
+
+
+def probation_credits(curriculum: dict[str, Any]) -> float:
+    """The probation number: rules.ers.probation_target, else 56."""
+    ers = (curriculum.get("rules") or {}).get("ers") or {}
+    return ers.get("probation_target", 56)
+
+
+def credit_cap(curriculum: dict[str, Any], ers_status: str,
+               semesters_done: int | None = None) -> float | None:
+    """Most credits a student may register before a person reviews it: the
+    probation number for a probation standing and -- fail-safe -- for a
+    standing a person has still to decide; 0 for an excluded student, who
+    registers nothing without a person. None = uncapped.
+
+    School rule (b), D-ERS-39: in the first two semesters registered
+    (`semesters_done` < 2, the D-ERS-38 count before the semester being
+    registered) rules.load.max_credits_first_two_semesters, whatever the
+    colour; after that rules.load.max_credits by standing (blue reads as
+    green). Probation stays stricter. A programme without the keys is uncapped."""
+    from standing_codes import comparable
+    r = {**DEFAULT_LOAD, **((curriculum.get("rules") or {}).get("load") or {})}
+    st = comparable(str(ers_status).lower())
+    if st == "exclude":
+        return 0
+    capped = {str(x).lower() for x in r.get("probation_statuses") or []} | {"review", "unknown"}
+    if st in capped:
+        return probation_credits(curriculum)
+    first = r.get("max_credits_first_two_semesters")
+    if first is not None and semesters_done is not None and semesters_done < 2:
+        return first
+    return (r.get("max_credits") or {}).get(st)
 
 
 def probation_load_check(curriculum: dict[str, Any], tx: dict[str, Any],
@@ -711,7 +812,7 @@ def probation_load_check(curriculum: dict[str, Any], tx: dict[str, Any],
     decision falls out at the end of the semester).
     """
     r = {**DEFAULT_LOAD, **((curriculum.get("rules") or {}).get("load") or {}), **(rule or {})}
-    need = r.get("probation_min", 56)
+    need = probation_credits(curriculum)
     if str(ers_status).lower() not in {str(x).lower() for x in r.get("probation_statuses") or []}:
         return {"applies": False, "verdict": "n/a", "required": None,
                 "registered": registered_credits, "reason": "not on probation", "plan": None}
@@ -735,22 +836,3 @@ def probation_load_check(curriculum: dict[str, Any], tx: dict[str, Any],
             "reason": (f"registered {registered_credits:.0f}cr, under the {need}cr probation "
                        f"minimum and the degree does not complete - registration proceeds, "
                        f"expect a negative term decision")}
-
-
-# --- ERS standing -> credit cap (DEPRECATED: no standing is capped; see
-# DEFAULT_LOAD above. Retained only until every caller moves across.) --------
-DEFAULT_ERS_CREDIT_CAPS: dict[str, Any] = {
-    "green": None, "orange": None, "red": None, "exclude": 0,
-    "ERS-ORANGE-FIRSTSEM": None, "ERS-ORANGE-CUMUL": None, "ERS-ORANGE-SEM": None,
-    "ERS-RED-FIRST": None, "ERS-RED-SECOND": None, "ERS-EXCLUDE": 0,
-}
-
-
-def ers_credit_cap(ers_code: str | None, ers_status: str,
-                   caps: dict[str, Any] | None = None) -> int | None:
-    """Map an ERS classification to a term credit cap. None = no cap; 0 = excluded.
-    Keyed by specific code first, then status. Data-driven -- no if/else."""
-    caps = caps or DEFAULT_ERS_CREDIT_CAPS
-    if ers_code is not None and ers_code in caps:
-        return caps[ers_code]
-    return caps.get(ers_status)

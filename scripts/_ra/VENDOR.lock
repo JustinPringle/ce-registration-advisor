@@ -1,10 +1,10 @@
 {
   "branch": "backend_dev",
-  "commit": "9e47a7331dd699a02a578abd7023cc14d99dbbdc",
+  "commit": "efcb78e1aff6055405739c6b412eb4e89192e94b",
   "files": {
     "catalogue/modules.yaml": {
       "from": "catalogue/modules.yaml",
-      "sha256": "4d38a5ccdb9dba74e459ce8834a1cf72a0bd3065940ec389e62025bcaa749183"
+      "sha256": "44935dbb0254e0c098a3432498095b679347d55e60677468d7cce49d23728fff"
     },
     "catalogue/timetable.yaml": {
       "from": "catalogue/timetable.yaml",
@@ -12,19 +12,27 @@
     },
     "programmes/augmented_civil.yaml": {
       "from": "programmes/augmented_civil.yaml",
-      "sha256": "8e6277f828cfb3499eecb96f5b4ce38cd979cdfbb0aaaeaf4819aa6560a528ce"
+      "sha256": "76d77833559cbbd66a5a91273017f051203e5e8e5b6abed2728ba571cb4958d3"
     },
     "programmes/civil.yaml": {
       "from": "programmes/civil.yaml",
-      "sha256": "a3da239ef007bcd6ec48e37c0da1ca6f23eef09d55c2f100b1495ac4e68389e1"
+      "sha256": "3fac5919d726839c25b03a31a4a105a769f11af3bcf3e3ccb9504f3f3b6f729a"
+    },
+    "scripts/_ra/completion.py": {
+      "from": "scripts/completion.py",
+      "sha256": "8f11458321caf4f611fa4fb5a74bb62542188a80d23cbba399a482a67cc5c892"
     },
     "scripts/_ra/programme_loader.py": {
       "from": "scripts/programme_loader.py",
-      "sha256": "8ac59a39b8ba65f4c409370589e179be4080c8132c33fffa17971d805e4797a8"
+      "sha256": "fbbdc894938178b51136f71857f981b6bcc13b5016c0c4fdf19b59ca0d5ae464"
     },
     "scripts/_ra/regadvisor_engine.py": {
       "from": "scripts/regadvisor_engine.py",
-      "sha256": "8e4eb13b732e91a38e1074fa2cc80bdae22ea97a0cd2859b5e53df53f67f391d"
+      "sha256": "75969b5ac3bb89aba6412c5054176336bcca0542a74ac389549eb82e29788a02"
+    },
+    "scripts/_ra/standing_codes.py": {
+      "from": "scripts/standing_codes.py",
+      "sha256": "27462ec422b5302bd47610499ebde1f8ae6c1cd1d64d873b898740369f2dd1bb"
     }
   },
   "upstream": "/Users/justinpringle/Developer/reg_advisor"

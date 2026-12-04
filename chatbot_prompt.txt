@@ -60,29 +60,29 @@ PHYS152 | Engineering Physics 1B | 16 | Year 1 Sem 2 | 1 | PHYS151 (mark of at l
 ENCV1EP | Engineering Practice Workshop (DP, no credit) | 0 | Year 1 Sem 2 | 1 | none
 ENCV2MT | Civil Engineering Materials | 8 | Year 2 Sem 1 | 2 | ENME1EM
 ENCV2SA | Structures 1 | 16 | Year 2 Sem 1 | 2 | MATH141; MATH142
-ENSV2SE | Surveying Engineering | 16 | Year 2 Sem 1 | 2 | at least 62 credits at level 1; 2 or more semesters registered
+ENSV2SE | Surveying Engineering | 16 | Year 2 Sem 1 | 2 | at least 64 credits at level 1; 2 or more semesters registered
 MATH238 | Mathematics 2A (Eng) | 16 | Year 2 Sem 1 | 2 | MATH131 (mark of at least 50); MATH141 (mark of at least 40)
 ZULN101_OR | Basic isiZulu Language Studies (or other language) (elective slot) | 16 | Year 2 Sem 1 | 1 | none
 ELECTIVE_Y2S1 | Elective (in place of ZULN101) (elective slot) | 16 | Year 2 Sem 1 | 2 | none
 ENCV2FL | Fluids 1 | 8 | Year 2 Sem 2 | 2 | MATH142; (PHYS151 or PHYS110)
-ENCV2MW | Materials Workshop Course (DP, no credit) | 0 | Year 2 Sem 2 | 2 | ENCV2MT
+ENCV2MW | Materials Workshop Course (DP, no credit) | 0 | Year 2 Sem 2 | 2 | ENCV2MT (mark of at least 40)
 ENCV2SB | Structures 2 | 16 | Year 2 Sem 2 | 2 | ENCV2SA
 ENCV2SD | Structural Design 1 | 16 | Year 2 Sem 2 | 2 | ENCV2SA
-GEOL215 | Elements of Geology for Civil Engineers | 16 | Year 2 Sem 2 | 2 | at least 62 credits at level 1; 2 or more semesters registered
-MATH248 | Mathematics 2B (Eng) | 16 | Year 2 Sem 2 | 2 | MATH238; MATH141
+GEOL215 | Elements of Geology for Civil Engineers | 16 | Year 2 Sem 2 | 2 | at least 64 credits at level 1; 2 or more semesters registered
+MATH248 | Mathematics 2B (Eng) | 16 | Year 2 Sem 2 | 2 | MATH238 (mark of at least 40); MATH141
 ENCV3FA | Fluids 2 | 16 | Year 3 Sem 1 | 3 | ENCV2FL
-ENCV3G1 | Geotechnical Engineering Studies 1 | 16 | Year 3 Sem 1 | 3 | at least 144 credits at level 1; at least 32 credits at level 2
+ENCV3G1 | Geotechnical Engineering Studies 1 | 16 | Year 3 Sem 1 | 3 | 4 or more semesters registered; at least 144 credits; at least 32 credits at level 2; all 13 preceding core modules
 ENCV3ST | Structures 3 | 16 | Year 3 Sem 1 | 3 | ENCV2SA; ENCV2SB
 ENCV3TT | Transport 1 | 16 | Year 3 Sem 1 | 3 | in year 3 or later
-STAT370 | Engineering Statistics | 8 | Year 3 Sem 1 | 3 | MATH248
-ENCV3CW | Civil CADD Workshop (DP, no credit) | 0 | Year 3 Sem 2 | 3 | ENCV3ST; ENCV2SD
-ENCV3FB | Fluids 3 | 16 | Year 3 Sem 2 | 3 | ENCV2FL; STAT370
+STAT370 | Engineering Statistics | 8 | Year 3 Sem 1 | 3 | MATH248 (mark of at least 40)
+ENCV3CW | Civil CADD Workshop (DP, no credit) | 0 | Year 3 Sem 2 | 3 | ENCV3ST (mark of at least 40); ENCV2SD
+ENCV3FB | Fluids 3 | 16 | Year 3 Sem 2 | 3 | ENCV2FL; STAT370 (mark of at least 40)
 ENCV3G2 | Geotechnical Engineering Studies 2 | 16 | Year 3 Sem 2 | 3 | ENCV3G1
 ENCV3SD | Structural Design 2 | 16 | Year 3 Sem 2 | 3 | ENCV2SD; ENCV3ST
 ENCV3TP | Transport 2 | 8 | Year 3 Sem 2 | 3 | ENCV3G1; ENCV3TT; GEOL215
 ENCV3MS | Mathematical Systems | 8 | Year 3 Sem 2 | 3 | MATH238; MATH248; STAT370
 ELECTIVE_Y3S2 | Elective (elective slot) | 8 | Year 3 Sem 2 | 3 | none
-ENCH4ML | Engineering Management & Labour Relations | 8 | Year 4 Sem 1 | 4 | at least 144 credits at level 1; at least 96 credits at level 2
+ENCH4ML | Engineering Management & Labour Relations | 8 | Year 4 Sem 1 | 4 | all 13 preceding core modules; at least 96 credits at level 2
 ENCV4GS | Ground and Structural Engineering | 16 | Year 4 Sem 1 | 4 | ENCV3G1; ENCV3G2; ENCV3SD; ENCV3ST
 ENCV4TE | Transport and Environmental Management | 16 | Year 4 Sem 1 | 4 | ENCV3TT
 ENCV4WE | Water and Environmental Engineering | 16 | Year 4 Sem 1 | 4 | ENCV2FL; ENCV3FA; ENCV3FB
@@ -94,7 +94,7 @@ ENCV4VW | Vacation Work (DP, no credit) | 0 | Year 4 Sem 2 | 4 | none
 ENPD7CL | Management of Construction Contracts | 8 | Year 4 Sem 2 | 4 | in year 4 or later
 ELECTIVE_Y4S2 | Elective (elective slot) | 16 | Year 4 Sem 2 | 4 | none
 Concession rule: a module may show 'concession possible' when the student is at most 1 prerequisite short, sat that prerequisite with at least 45%, and the average of passed modules is at least 55. It is an application an academic decides, never automatic.
-Approved electives: ACCT103 Accounting 103, ANTH101 Introduction to Anthropology, ECHS101 Political Economy of Food in a Global Context, ECON101 Principles of Microeconomics, ENEL4EB Engineering Business, ENEL4EE Engineering Entrepreneurship, ENGL102 Introduction to English Studies B, FREN101 French 1A: French for Beginners, HIST104 The Making of the Modern World, HIST105 Empires of the Modern World, INST102 News Media in the Internet Society, LAWS1AS Aspects of South African Law, LING101 Understanding Language, LING102 Linguistics 1B: Intro to Language studies, POLS101 Introduction to Political Science, POLS102 Introduction to Global Politics, PSYC102 Introduction to Psychology B, RELG101 Introduction to Religion, RELG106 Religion and Conflict, SPAN102 Spanish 1B, ZULM101 Introduction to IsiZulu A, ZULM102 Introduction to IsiZulu B, ZULM105 Academic Writing, ZULM106 Semiotics of African Cosmology, ZULN101 Basic IsiZulu Language Studies A, ZULN102 Basic IsiZulu Language Studies B
+Approved electives: ACCT103 Accounting 103, ANTH101 Introduction to Anthropology, ARCH105 History of Architecture 1A, ARCH106 History of Architecture 1B, ECHS101 Political Economy of Food in a Global Context, ECON101 Principles of Microeconomics, ENEL4EB Engineering Business, ENEL4EE Engineering Entrepreneurship, ENGL102 Introduction to English Studies B, FREN101 French 1A: French for Beginners, HIST104 The Making of the Modern World, HIST105 Empires of the Modern World, INST102 News Media in the Internet Society, LAWS1AS Aspects of South African Law, LING101 Understanding Language, LING102 Linguistics 1B: Intro to Language studies, MGNT102 Management 120, POLS101 Introduction to Political Science, POLS102 Introduction to Global Politics, PSYC102 Introduction to Psychology B, RELG101 Introduction to Religion, RELG106 Religion and Conflict, SPAN102 Spanish 1B, ZULM101 Introduction to IsiZulu A, ZULM102 Introduction to IsiZulu B, ZULM105 Academic Writing, ZULM106 Semiotics of African Cosmology, ZULM203 Heritage and Culture, ZULM301 Sociolinguistics and Language Planning, ZULM303 Onomastics and Semantics, ZULN101 Basic IsiZulu Language Studies A, ZULN102 Basic IsiZulu Language Studies B
 Arranged with the Programme Coordinator (the tool does not decide): ENCV4DE, ENCV4DS
 
 PROGRAMME: Civil Engineering (Augmented) (code ENG-CIVIL-AUG)
@@ -107,11 +107,12 @@ ENAG161 | Augmented Engineering Materials | 8 | Year 1 Sem 2 | 1 | none
 ENAG160 | Augmented Engineering Design | 8 | Year 1 Sem 2 | 1 | (ENME160 or ENME1DR)
 MATH132 | Applied Mathematics 1A (Eng) | 16 | Year 2 Sem 1 | 1 | none
 CHEM181 | Chemistry for Engineers 1A | 8 | Year 2 Sem 1 | 1 | none
-ENSV2SE | Surveying Engineering | 16 | Year 2 Sem 1 | 2 | at least 62 credits at level 1; 2 or more semesters registered
+ENSV2SE | Surveying Engineering | 16 | Year 2 Sem 1 | 2 | at least 64 credits at level 1; 2 or more semesters registered
 MATH161 | Augmented Engineering Mathematics 1B | 16 | Year 2 Sem 2 | 1 | (MATH160 (mark of at least 40) or MATH131 (mark of at least 40))
-PHYS163 | Augmented Engineering Physics 1B | 16 | Year 2 Sem 2 | 1 | (PHYS160 (mark of at least 40) or PHYS151 (mark of at least 40))
+PHYS163 | Augmented Engineering Physics 1B | 16 | Year 2 Sem 2 | 1 | (PHYS160 (mark of at least 40) or PHYS151 (mark of at least 40)); (MATH160 (mark of at least 40) or MATH131 (mark of at least 40))
 MATH142 | Applied Mathematics 1B (Eng) | 16 | Year 2 Sem 2 | 1 | (MATH160 (mark of at least 40) or MATH131 (mark of at least 40)); MATH132 (mark of at least 40)
 CHEM191 | Chemistry for Engineers 1B | 8 | Year 2 Sem 2 | 1 | CHEM181 (mark of at least 40)
+ENCV1EP | Engineering Practice Workshop (DP, no credit) | 0 | Year 2 Sem 2 | 1 | none
 ZULN101_OR | Basic isiZulu Language Studies (or other language) (elective slot) | 16 | Year 2 Sem 2 | 1 | none
 ELECTIVE_AUG | Elective (in place of ZULN101) (elective slot) | 16 | Year 2 Sem 2 | 0 | none
 ENCV2MT | Civil Engineering Materials | 8 | Year 3 Sem 1 | 2 | (ENAG161 or ENME1EM)
@@ -119,34 +120,34 @@ ENCV2SA | Structures 1 | 16 | Year 3 Sem 1 | 2 | (MATH161 or MATH141); MATH142
 MATH238 | Mathematics 2A (Eng) | 16 | Year 3 Sem 1 | 2 | (MATH160 (mark of at least 50) or MATH131 (mark of at least 50)); (MATH161 (mark of at least 40) or MATH141 (mark of at least 40))
 ENCV3TT | Transport 1 | 16 | Year 3 Sem 1 | 3 | in year 3 or later
 ENCV2FL | Fluids 1 | 8 | Year 3 Sem 2 | 2 | MATH142; (PHYS160 or PHYS151 or PHYS110)
-ENCV2MW | Materials Workshop Course (DP, no credit) | 0 | Year 3 Sem 2 | 2 | ENCV2MT
+ENCV2MW | Materials Workshop Course (DP, no credit) | 0 | Year 3 Sem 2 | 2 | ENCV2MT (mark of at least 40)
 ENCV2SB | Structures 2 | 16 | Year 3 Sem 2 | 2 | ENCV2SA
 ENCV2SD | Structural Design 1 | 16 | Year 3 Sem 2 | 2 | ENCV2SA
-GEOL215 | Elements of Geology for Civil Engineers | 16 | Year 3 Sem 2 | 2 | at least 62 credits at level 1; 2 or more semesters registered
-MATH248 | Mathematics 2B (Eng) | 16 | Year 3 Sem 2 | 2 | MATH238; (MATH161 or MATH141)
+GEOL215 | Elements of Geology for Civil Engineers | 16 | Year 3 Sem 2 | 2 | at least 64 credits at level 1; 2 or more semesters registered
+MATH248 | Mathematics 2B (Eng) | 16 | Year 3 Sem 2 | 2 | MATH238 (mark of at least 40); (MATH161 or MATH141)
 ENCV3FA | Fluids 2 | 16 | Year 4 Sem 1 | 3 | ENCV2FL
-ENCV3G1 | Geotechnical Engineering Studies 1 | 16 | Year 4 Sem 1 | 3 | at least 144 credits at level 1; at least 32 credits at level 2
+ENCV3G1 | Geotechnical Engineering Studies 1 | 16 | Year 4 Sem 1 | 3 | 4 or more semesters registered; at least 144 credits; at least 32 credits at level 2; all 13 preceding core modules
 ENCV3ST | Structures 3 | 16 | Year 4 Sem 1 | 3 | ENCV2SA; ENCV2SB
-STAT370 | Engineering Statistics | 8 | Year 4 Sem 1 | 3 | MATH248
+STAT370 | Engineering Statistics | 8 | Year 4 Sem 1 | 3 | MATH248 (mark of at least 40)
 ELECTIVE_Y4S1 | Elective (elective slot) | 8 | Year 4 Sem 1 | 4 | none
-ENCV3CW | Civil CADD Workshop (DP, no credit) | 0 | Year 4 Sem 2 | 3 | ENCV3ST; ENCV2SD
-ENCV3FB | Fluids 3 | 16 | Year 4 Sem 2 | 3 | ENCV2FL; STAT370
+ENCV3CW | Civil CADD Workshop (DP, no credit) | 0 | Year 4 Sem 2 | 3 | ENCV3ST (mark of at least 40); ENCV2SD
+ENCV3FB | Fluids 3 | 16 | Year 4 Sem 2 | 3 | ENCV2FL; STAT370 (mark of at least 40)
 ENCV3G2 | Geotechnical Engineering Studies 2 | 16 | Year 4 Sem 2 | 3 | ENCV3G1
 ENCV3SD | Structural Design 2 | 16 | Year 4 Sem 2 | 3 | ENCV2SD; ENCV3ST
 ENCV3TP | Transport 2 | 8 | Year 4 Sem 2 | 3 | ENCV3G1; ENCV3TT; GEOL215
 ENCV3MS | Mathematical Systems | 8 | Year 4 Sem 2 | 3 | MATH238; MATH248; STAT370
-ENCH4ML | Engineering Management & Labour Relations | 8 | Year 5 Sem 1 | 4 | at least 144 credits at level 1; at least 96 credits at level 2
+ENCH4ML | Engineering Management & Labour Relations | 8 | Year 5 Sem 1 | 4 | all 13 preceding core modules; at least 96 credits at level 2
 ENCV4GS | Ground and Structural Engineering | 16 | Year 5 Sem 1 | 4 | ENCV3G1; ENCV3G2; ENCV3SD; ENCV3ST
 ENCV4TE | Transport and Environmental Management | 16 | Year 5 Sem 1 | 4 | ENCV3TT
 ENCV4WE | Water and Environmental Engineering | 16 | Year 5 Sem 1 | 4 | ENCV2FL; ENCV3FA; ENCV3FB
 ENPD7PP | Professional Practice | 8 | Year 5 Sem 1 | 4 | in year 5 or later
 ELECTIVE_Y5S1 | Elective (elective slot) | 8 | Year 5 Sem 1 | 5 | none
-ENCV4DE | Civil Engineering Design Project | 24 | Year 5 Sem 2 | 4 | all 38 preceding core modules
-ENCV4DS | Dissertation | 24 | Year 5 Sem 2 | 4 | all 38 preceding core modules
+ENCV4DE | Civil Engineering Design Project | 24 | Year 5 Sem 2 | 4 | all 39 preceding core modules
+ENCV4DS | Dissertation | 24 | Year 5 Sem 2 | 4 | all 39 preceding core modules
 ENCV4VW | Vacation Work (DP, no credit) | 0 | Year 5 Sem 2 | 4 | none
 ELECTIVE_Y5S2 | Elective (elective slot) | 16 | Year 5 Sem 2 | 5 | none
 ENPD7CL | Management of Construction Contracts | 8 | Year 5 Sem 2 | 4 | in year 5 or later
 Concession rule: a module may show 'concession possible' when the student is at most 1 prerequisite short, sat that prerequisite with at least 45%, and the average of passed modules is at least 55. It is an application an academic decides, never automatic.
-Approved electives: ACCT103 Accounting 103, ANTH101 Introduction to Anthropology, ECHS101 Political Economy of Food in a Global Context, ECON101 Principles of Microeconomics, ENEL4EB Engineering Business, ENEL4EE Engineering Entrepreneurship, ENGL102 Introduction to English Studies B, FREN101 French 1A: French for Beginners, HIST104 The Making of the Modern World, HIST105 Empires of the Modern World, INST102 News Media in the Internet Society, LAWS1AS Aspects of South African Law, LING101 Understanding Language, LING102 Linguistics 1B: Intro to Language studies, POLS101 Introduction to Political Science, POLS102 Introduction to Global Politics, PSYC102 Introduction to Psychology B, RELG101 Introduction to Religion, RELG106 Religion and Conflict, SPAN102 Spanish 1B, ZULM101 Introduction to IsiZulu A, ZULM102 Introduction to IsiZulu B, ZULM105 Academic Writing, ZULM106 Semiotics of African Cosmology, ZULN101 Basic IsiZulu Language Studies A, ZULN102 Basic IsiZulu Language Studies B
+Approved electives: ACCT103 Accounting 103, ANTH101 Introduction to Anthropology, ARCH105 History of Architecture 1A, ARCH106 History of Architecture 1B, ECHS101 Political Economy of Food in a Global Context, ECON101 Principles of Microeconomics, ENEL4EB Engineering Business, ENEL4EE Engineering Entrepreneurship, ENGL102 Introduction to English Studies B, FREN101 French 1A: French for Beginners, HIST104 The Making of the Modern World, HIST105 Empires of the Modern World, INST102 News Media in the Internet Society, LAWS1AS Aspects of South African Law, LING101 Understanding Language, LING102 Linguistics 1B: Intro to Language studies, MGNT102 Management 120, POLS101 Introduction to Political Science, POLS102 Introduction to Global Politics, PSYC102 Introduction to Psychology B, RELG101 Introduction to Religion, RELG106 Religion and Conflict, SPAN102 Spanish 1B, ZULM101 Introduction to IsiZulu A, ZULM102 Introduction to IsiZulu B, ZULM105 Academic Writing, ZULM106 Semiotics of African Cosmology, ZULM203 Heritage and Culture, ZULM301 Sociolinguistics and Language Planning, ZULM303 Onomastics and Semantics, ZULN101 Basic IsiZulu Language Studies A, ZULN102 Basic IsiZulu Language Studies B
 
 Start now with the bilingual welcome.
