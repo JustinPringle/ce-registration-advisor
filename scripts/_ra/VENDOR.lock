@@ -1,6 +1,6 @@
 {
   "branch": "backend_dev",
-  "commit": "efcb78e1aff6055405739c6b412eb4e89192e94b",
+  "commit": "8f6f60668c39d6e4bc71f9b4b33f27a0e0d34fe1",
   "files": {
     "catalogue/modules.yaml": {
       "from": "catalogue/modules.yaml",

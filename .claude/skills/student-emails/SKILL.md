@@ -48,7 +48,7 @@ and sends it himself. You never send, forward, trash or delete anything.**
    - If they attached files: says that attachments are not opened and asks for the copied plan instead.
    - Never promises an outcome, a follow-up or a procedure; says only that concessions are
      decided by an academic. Justin adds how and when.
-   - Ends: "Kind regards / Justin Pringle" and then
+   - Ends: "Kind regards / Assoc. Prof. Justin Pringle / Programme Coordinator, Civil Engineering" and then
      "(This reply was prepared with an AI assistant and checked by me before sending.)"
 6. Label the thread:
    - **Needs Justin**: concession or exemption requests; the student disagrees with the explorer;
