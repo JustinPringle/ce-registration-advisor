@@ -8,18 +8,18 @@
 # a Civil student may take it. The programme files name the modules that count.
 #
 # GENERATED FILE — do not hand-edit. Regenerate with:
-#   python tools/build_catalogue.py <GroupSetups.xlsx> <Prerequisite.xlsx> \
+#   python scripts/build_catalogue.py <GroupSetups.xlsx> <Prerequisite.xlsx> \
 #       --year 2027 --out catalogue/
 
 meta:
   version: 2027.1
   calendar_year: 2027
-  generated: 2026-09-14
+  generated: 2026-12-04
   source: ITS extract, August 2026 (GroupSetups + Prerequisite, 2026-2027)
   scope: modules reachable from ENG-CV and ENGEAP (ENCV), plus their prerequisite and substitute modules
-  level_basis: "first digit of the module code, except the codes in LEVEL_OVERRIDES in tools/build_catalogue.py"
+  level_basis: "first digit of the module code, except the codes in LEVEL_OVERRIDES in scripts/build_catalogue.py"
   level_unverified: []
-  module_count: 114
+  module_count: 120
 
 modules:
   ACCT102:
@@ -40,6 +40,16 @@ modules:
     credits: 16
     level: 1
     blocks: [1]
+  ARCH105:
+    name: History of Architecture 1A
+    credits: 8
+    level: 1
+    blocks: [1]
+  ARCH106:
+    name: History of Architecture 1B
+    credits: 8
+    level: 1
+    blocks: [2]
   CHEM163:
     name: Chemistry & Society 1
     credits: 8
@@ -432,6 +442,11 @@ modules:
     credits: 8
     level: 3
     blocks: [2]
+  MGNT102:
+    name: Management 120
+    credits: 16
+    level: 1
+    blocks: [1, 2]
   NURS3RP:
     name: Nursing Research Project
     credits: 16
@@ -552,6 +567,21 @@ modules:
     name: Semiotics of African Cosmology
     credits: 16
     level: 1
+    blocks: [2]
+  ZULM203:
+    name: Heritage and Culture
+    credits: 16
+    level: 2
+    blocks: [1, 2]
+  ZULM301:
+    name: Sociolinguistics and Language Planning
+    credits: 16
+    level: 3
+    blocks: [1]
+  ZULM303:
+    name: Onomastics and Semantics
+    credits: 16
+    level: 3
     blocks: [2]
   ZULN101:
     name: Basic IsiZulu Language Studies A

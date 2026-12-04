@@ -20,7 +20,7 @@ from typing import Any
 import os
 import yaml
 
-from regadvisor_engine import prereq_codes
+from regadvisor_engine import prereq_codes, is_practical_requirement
 
 # Shared module catalogue: name, credits and level for every module a Civil
 # student can touch, generated from the ITS extract by scripts/build_catalogue.py.
@@ -39,6 +39,7 @@ _TERM_SHAPES: set[frozenset[str]] = {
     frozenset({"code"}),
     frozenset({"code", "min_mark"}),
     frozenset({"code", "soft"}),
+    frozenset({"code", "continuing"}),
     frozenset({"code", "min_mark", "soft"}),
     frozenset({"all"}),
     frozenset({"any"}),
@@ -49,6 +50,7 @@ _TERM_SHAPES: set[frozenset[str]] = {
     frozenset({"min_credits", "level"}),
     frozenset({"review"}),
     frozenset({"preceding_core"}),
+    frozenset({"core_level"}),
 }
 
 ELECTIVE_TYPES = {"elective", "free_elective", "core_elective"}
@@ -82,18 +84,12 @@ DEFAULT_RULES: dict[str, Any] = {
         "rule_id": "FIN-v1",
     },
     "load": {                # regadvisor_engine.probation_load_check
-        "probation_min": 56,          # MINIMUM a probation student must register
         "probation_statuses": ["red"],
         "completion_reduces": True,   # degree completes -> reduced, on PC sign-off
     },
     "timetable": {           # regadvisor_engine.apply_timetable -- TTC-v1
         "enabled": True,     # a clash drops the higher-level module
         "rule_id": "TTC-v1",
-    },
-    "credit_cap": {          # DEPRECATED -- no standing is capped; see "load"
-        "green": None, "orange": None, "red": None, "exclude": 0,
-        "ERS-ORANGE-FIRSTSEM": None, "ERS-ORANGE-CUMUL": None, "ERS-ORANGE-SEM": None,
-        "ERS-RED-FIRST": None, "ERS-RED-SECOND": None, "ERS-EXCLUDE": 0,
     },
 }
 
@@ -220,9 +216,9 @@ def load_programme(path: str, validate: bool = True, strict: bool = True,
             aug, main = str(pair.get("augmented", "")).strip(), str(pair.get("mainstream", "")).strip()
             if aug and main:
                 twins[aug] = main
-    # {preceding_core: true} is shorthand, not a new engine term: expand it here,
-    # once the whole module list is known, into the plain {all: [...]} the
-    # engines and the JS mirror already evaluate.
+    # {preceding_core: true} and {core_level: N} are shorthand, not new engine
+    # terms: expand them here, once the whole module list is known, into the
+    # plain {all: [...]} the engines already evaluate.
     _expand_preceding_core(modules)
 
     year_credits = {int(k): float(v) for k, v in (raw.get("year_credits") or {}).items()}
@@ -232,7 +228,14 @@ def load_programme(path: str, validate: bool = True, strict: bool = True,
            "external_prereqs": sorted(set(external)),
            "equivalences": equivalences, "twins": twins,
            "catalogue": catalogue, "catalogue_overrides": overrides,
-           "timetable": timetable}
+           "timetable": timetable,
+           "dc_form": raw.get("dc_form") or {},
+           "health": raw.get("health") or {},
+           # Another programme's rules judge the standing of students admitted
+           # through its access route (D-ERS-36). Path relative to this file.
+           "ers_by_access": {code: load_programme(os.path.join(os.path.dirname(path), f),
+                                                  validate=False)
+                             for code, f in (raw.get("ers_by_access") or {}).items()}}
     # cur = {"programme": prog, "modules": modules, "elective_groups": {},
     #        "rules": merge_rules(raw.get("rules"))}
 
@@ -323,7 +326,7 @@ def _collect_reviews(terms: Any) -> list[str]:
 
 # --- preceding_core ---------------------------------------------------------
 def _expand_preceding_core(modules: list[dict[str, Any]]) -> None:
-    """Rewrite every {preceding_core: true} term in place.
+    """Rewrite every {preceding_core: true} and {core_level: N} term in place.
 
     The handbook's capstone gate reads "passed all preceding core modules in
     programme". Written out by hand it is a 40-line list that has to be edited
@@ -358,8 +361,19 @@ def _expand_preceding_core(modules: list[dict[str, Any]]) -> None:
             there = slot.get(other)
             if there is None or there >= here:
                 continue
-            terms.append(other)
+            # DECISION D-HB-10: a DP workshop marked "Continuing" counts for
+            # registering the capstone (not for the degree-complete check).
+            terms.append({"code": other, "continuing": True}
+                         if is_practical_requirement(m) else other)
         return {"all": terms}
+
+    def level_core(level: Any) -> dict[str, Any]:
+        """{core_level: N}: every prescribed module at Level N (College rule
+        SAS-BS3(d)(ii), "passed all Level 1 modules which are compulsory";
+        D-HB-8). By level, not year, so an augmented student's two Level-1
+        years both count. Twins and exemptions satisfy it as above."""
+        return {"all": [str(m.get("code")) for m in modules
+                        if m.get("level") == level and m.get("type") not in ELECTIVE_TYPES]}
 
     def walk(term: Any, code: str) -> Any:
         if isinstance(term, list):
@@ -367,6 +381,8 @@ def _expand_preceding_core(modules: list[dict[str, Any]]) -> None:
         if isinstance(term, dict):
             if "preceding_core" in term:
                 return gate(code) if term["preceding_core"] else {"all": []}
+            if "core_level" in term:
+                return level_core(term["core_level"])
             return {k: (walk(v, code) if k in ("all", "any", "of") else v)
                     for k, v in term.items()}
         return term

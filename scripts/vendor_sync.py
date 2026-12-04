@@ -36,6 +36,8 @@ LOCK = ROOT / "scripts" / "_ra" / "VENDOR.lock"
 FILES: dict[str, str] = {
     "scripts/programme_loader.py":   "scripts/_ra/programme_loader.py",
     "scripts/regadvisor_engine.py":  "scripts/_ra/regadvisor_engine.py",
+    "scripts/standing_codes.py":     "scripts/_ra/standing_codes.py",
+    "scripts/completion.py":         "scripts/_ra/completion.py",
     "catalogue/modules.yaml":        "catalogue/modules.yaml",
     "catalogue/timetable.yaml":      "catalogue/timetable.yaml",
     "programmes/civil.yaml":         "programmes/civil.yaml",

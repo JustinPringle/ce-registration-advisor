@@ -14,6 +14,7 @@
 #   {min_year: N}              student in year N of study or later
 #   {min_sem: N}               registered for >= N semesters
 #   {min_credits: N, level: L} N passed credits (optionally at NQF level L)
+#   {core_level: L}            every compulsory (non-elective) module at level L passed
 #   {review: "text"}           NEVER auto-clears — routes the module to a human
 #
 # `coreqs` are recorded for fidelity but the advice engine does not gate on them
@@ -23,16 +24,38 @@
 #   * "(40%)" carries. The sheet lets a 40–49% result carry into the next module.
 #     Authored as {code: X, min_mark: 40}: a mark >= 40 satisfies the prereq, no
 #     full pass required. A bare code term still requires a pass (>=50).
-#   * "(DP)" prereqs. Encoded as a plain pass requirement (stricter than "has DP")
-#     — still open for your sign-off.
+#   * "(DP)" prereqs. Encoded as {code: X, min_mark: 40}, like a carry (D-ERS-40).
+#
+# DECISION (D-ERS-40, Justin Pringle, 2026-12-04): prerequisite marks follow the
+# handbook. (21) MATH248 needs 40% in MATH238, and ENCV3FB needs 40% in STAT370
+# (ENCV2FL stays a full pass). (22) Augmented only: PHYS163 also needs 40% in
+# MATH160 or its twin MATH131. (23) "(DP)" prerequisites need 40%: STAT370 on
+# MATH248, ENCV2MW on ENCV2MT, ENCV3CW on ENCV3ST. (24) No change: where the
+# handbook prints no carry, a 40-49% mark is not a pass and still goes to
+# concession.
 external_prereqs:
   - PHYS110
 
 programme:
   code: ENG-CIVIL
   name: Civil Engineering
+  # DECISION (D-HB-3, Justin Pringle, 2026-12-04): degree complete needs this
+  # total (SE-BE13: 576 credits), not only every prescribed module and the
+  # elective rule. Exemptions with credit count toward it (D-HB-2). A student
+  # short of it is not complete; the Completion tab shows them as held, with why.
   total_credits: 576
-regulation_years: 4
+regulation_years: &regulation_years 4
+# DC form (Completion tab): the header of the School's "Module Code List" sheet,
+# printed on each degree-complete student's form for admin. Wording only; the
+# module list on the form is read from `modules` below.
+dc_form:
+  degree: Bachelor of Science in Engineering
+  school: School of Engineering – Howard Campus
+  university: University of KwaZulu-Natal
+  qualification_code: ENG-CV
+  discipline_code: ENCV
+  school_no: 2192
+
 # Degree credits per year of study, from the handbook. Checked by
 # catalogue_lint --credits; the loader warns if the module list drifts from it.
 #   144 x 4 = 576
@@ -47,6 +70,12 @@ year_credits: {1: 144, 2: 144, 3: 144, 4: 144}
 #
 # DECISION (D-TWIN, J. Pringle, 2026-08-19): augmented first-year twins count as
 # passing their mainstream core for mainstream Civil advice and completion.
+#
+# DECISION (D-HB-2, Justin Pringle, 2026-12-03): a module in the ERS "Exemptions"
+# block marked "Exemption with credit" counts as passed, with its credits, for
+# degree completion and satisfies prerequisites for registration advice. It never
+# enters ERS term decisions. "Exemption with no credit" counts for nothing.
+# University-wide, so the rule lives in completion.exempt_passes.
 equivalences:
   - {augmented: MATH160, mainstream: MATH131}   # Eng Mathematics 1A
   - {augmented: MATH161, mainstream: MATH141}   # Eng Mathematics 1B
@@ -56,6 +85,16 @@ equivalences:
   - {augmented: ENCH160, mainstream: ENCH1TC}   # Technical Communication
   - {augmented: ENAG161, mainstream: ENME1EM}   # Engineering Materials
   - {augmented: ENAG160, mainstream: ENCV1ED}   # Engineering Design (Civil branch)
+  # DECISION (D-ERS-34, Justin Pringle, 2026-12-03): the old Pietermaritzburg
+  # first-year codes (ITS groups EN1A-P / EN1B-P, same credits and semester)
+  # count as their current Howard College modules. Plain pairs, no direction:
+  # either code satisfies the other. Not "augmented" twins, so no repeat routing.
+  - {old: CHEM163, current: CHEM181}   # Chemistry 1A
+  - {old: CHEM173, current: CHEM191}   # Chemistry 1B
+  - {old: PHYS110, current: PHYS151}   # Physics 1A
+  - {old: PHYS120, current: PHYS152}   # Physics 1B
+  - {old: ENAG1DE, current: ENCV1ED}   # Engineering Design
+  - {old: ENAG1MT, current: ENME1EM}   # Engineering Materials
 
 # Policy, as data. Every threshold the engines apply is authored here, so a new
 # programme is a copy of this file with different numbers -- no code change. Omit
@@ -75,10 +114,14 @@ rules:
     enabled: true
     applies_to: [ENCV4DE, ENCV4DS]
     coregister_sem: 2
+    # DECISION (D-HB-4, Justin Pringle, 2026-12-04): GR22 -- continuously
+    # assessed modules have no supplementary exam, so a finalist can never clear
+    # them "at a later sitting". They must be passed outright.
     special_exam:
       applies_to_sem: 1
       band: [40, 49]
       requires_attempted: true
+      no_supplementary: [ENCH1TC, ENCH160, ENSV2SC, ENCV4DE, ENCV4DS]
     rule_id: FIN-v1
   autoclear:             # the routine concessions the academic pre-authorises (D4)
     enabled: true
@@ -87,14 +130,31 @@ rules:
     single_miss_only: true
     allowed_standings: [green, orange]   # never red / excluded
     rule_id: CAC-v1
-  # Probation load. 56 is a MINIMUM a red student must register, not a ceiling;
-  # no standing carries a cap. Under 56 with a completing registration is
-  # reduced on the coordinator's signature; under 56 without one is not blocked
-  # here -- it surfaces as a negative term decision at the end of the semester.
+  # Probation load. The number is rules.ers.probation_target (56): a red student
+  # must register at least it, and more than it goes to a person (D-ERS-15).
+  # Under 56 with a completing registration is reduced on the coordinator's
+  # signature; under 56 without one is not blocked here -- it surfaces as a
+  # negative term decision at the end of the semester.
+  # DECISION (D-ERS-39, Justin Pringle, 2026-12-04): School rule (b) credit caps.
+  # In the first two semesters registered a student may register at most 72
+  # credits, whatever the colour. After that: good standing (green; blue counts
+  # as green) at most 80, at risk (orange) at most 72. Probation (red) keeps its
+  # 56 (D-ERS-15). Going over is not a block: the registration goes to a person
+  # and needs Academic Leader approval (rule f). Without these keys a programme
+  # is uncapped for green and orange.
   load:
-    probation_min: 56
     probation_statuses: [red]
     completion_reduces: true
+    max_credits_first_two_semesters: 72
+    max_credits: {green: 80, orange: 72}
+  # DECISION (D-HB-9, Justin Pringle, 2026-12-04): School rule (d). A student
+  # registers every outstanding compulsory module of the lowest academic year
+  # not yet completed (by this file's `year`) before higher ones. A basket that
+  # asks for a higher-year module while leaving out one the student could take
+  # this semester (offered now, prerequisites met, no clash) is not blocked: it
+  # goes to a person, naming the module left out (rule e: the Academic Leader
+  # may relax it). The same School rule for every programme, so it lives in
+  # advise.py.
 
   # Timetable clashes (TTC-v1). Two modules that share a lecture period on the
   # School timetable (catalogue/timetable.yaml) cannot both be registered: the
@@ -109,18 +169,152 @@ rules:
     exempt: []
     rule_id: TTC-v1
 
-  # DEPRECATED. Every entry is null: green, orange and red are uncapped.
-  # Kept only so ers_credit_cap() has something to read until its callers move
-  # to rules.load. Delete with the function.
-  credit_cap:
-    green: null
-    orange: null
-    red: null
-    exclude: 0
   ers:
+      # DECISION (D-ERS-30, Justin Pringle, 2026-12-03): a red student, at any semester
+      # (also past the normal duration): probation targets met AND minimum progression met
+      # -> RSK2 (orange); targets met only -> stays PROB (red). Red never goes straight to
+      # green. Confirms the engine as built (ERS-ORANGE-FROMRED, ERS-RED-PROB).
+      # DECISION (D-ERS-22, Justin Pringle, 2026-12-03): "students above the normal
+      # semester count cannot be rehabilitated". Past 2 x regulation_years main
+      # semesters (8 here) an orange student does not go green (ERS-GREEN-REHAB);
+      # they stay orange (RSK2). Red and green students are judged as before.
+      regulation_years: *regulation_years
+      # DECISION (D-ERS-19, Justin Pringle, 2026-12-02): result codes, see standing_codes.py
+      # DECISION (D-ERS-20, Justin Pringle, 2026-12-02): suspended registration is not a drop-out, see standing_codes.py
+      # Good standing this semester: credits passed >= semester_good x one normal
+      # load (the step in the progression table's normal column). 0.70 x 72 = 50.4.
+      semester_good: 0.70
+      # DECISION (D-ERS-1, Justin Pringle, 2026-12-01): an orange (RISK/RSK2) student
+      # has no probation targets, so chart B3 is always No: orange and below minimum
+      # progression goes red (FPRR/FPRD). Engine rule ERS-RED-FIRST.
+      # DECISION (D-ERS-21, Justin Pringle, 2026-12-03): refines D-ERS-1. Chart B3 asks
+      # whether the probation targets were met, using the same test as tree C (C1,
+      # D-ERS-12): credits passed this semester >= 56, or the outstanding credits when
+      # the degree can be finished within two semesters. Yes -> PROB, red (rule in
+      # ers_engine.py). The chart's orange "RSK2/PROB" leaf at B3 is a flowchart
+      # error. No -> FPRR/FPRD as before.
+      # DECISION (D-ERS-28, Justin Pringle, 2026-12-03): follow the chart's order: B3
+      # (targets met?) is asked before B4 (red since last green, D-ERS-11). An orange
+      # student below minimum who met the targets is PROB even if red since last green.
+      # DECISION (D-ERS-2, Justin Pringle, 2026-12-01): "previous appeal" = any
+      # earlier code RAPB, RDPB, RASD, RDSD, RAAD, RDAD, RAFC, RPRA, RA, RASA or RPSC (RA/RASA/RPSC: D-ERS-18; RPRA added
+      # with D-ERS-11). Red entry, targets not met: no previous appeal -> FPMA
+      # (CEACOM appeal, a person decides); previous appeal, final year (D-ERS-25) and
+      # RAFC not used before -> RAFC (last chance, once);
+      # otherwise REVIEW "possible exclusion". The engine never excludes on its own.
+      # (The OPEN QUESTION on the year of study is answered by D-ERS-25 below.)
+      # DECISION (D-ERS-3, Justin Pringle, 2026-12-01): PROB or SUSP given after a
+      # student's first semester (tree A, chart A5) is ORANGE; in trees B and C
+      # PROB is red. Applies to the registrar's code and to the incoming code.
+      # DECISION (D-ERS-4, Justin Pringle, 2026-12-01): a rehabilitated orange
+      # student (chart B1: 75% of normal credits to date and 70% of a normal load
+      # this semester) is green, flagged "please confirm" (ERS-GREEN-REHAB).
+      # DECISION (D-ERS-6, Justin Pringle, 2026-12-01): the normal load is 72
+      # credits per semester -- the step in the normal column below -- and the
+      # "70% of normal load this semester" test uses the full 72, not the
+      # student's remaining load (checked 2026-12-01: 72 at every semester).
+      # DECISION (D-ERS-33, Justin Pringle, 2026-12-03): SUSP is an action, not a
+      # standing (rule in scripts/standing_codes.py): a standing code on the same period decides
+      # it; SUSP alone takes the period's colour, else a person decides (REVIEW).
+      # DECISION (D-ERS-7, Justin Pringle, 2026-12-01): registrar codes from the
+      # documents -- XNF7 (final exclusion, 7 years) is an exclusion; RPRA (readmitted
+      # on probation, readmission agreement) and RTA (referred to AEACOM) are red;
+      # SLOW (slow progress warning) goes to a person. COND and
+      # FPDS appear in no School document: a person reads them (REVIEW).
+      # DECISION (D-ERS-18, Justin Pringle, 2026-12-02): RA, RASA and RPSC (readmitted
+      # on appeal, by their ERS wording) are red and count as a previous appeal. XACD
+      # (final exclusion by AEACOM) is an exclusion. New codes: FPRP, FPRM red (like
+      # FPRR); FPMP, FPMM red (like FPMA); XNFP an exclusion (like XNFA).
+      # DECISION (D-ERS-17, Justin Pringle, 2026-12-03): a student whose incoming
+      # (prior) standing is an exclusion code (XNFA, XNF7, XACA, XAC, ...) and who is
+      # readmitted enters tree C as red with probation conditions: the probation
+      # target (56, lowered only if the degree can be finished in two semesters,
+      # D-ERS-12). Tree C's usual outcomes follow (PROB, FPMA, RAFC, possible
+      # exclusion, rehabilitation), previous appeals included. Justin: "they come
+      # in as red with PROB conditions (56 or relaxed if they finish in 2 semesters)".
+      # DECISION (D-ERS-8, Justin Pringle, 2026-12-01; module count replaced by D-ERS-25):
+      # chart C4 counts prescribed ACADEMIC modules only (no vacation work, no electives).
+      # DECISION (D-ERS-25, Justin Pringle, 2026-12-03): RAFC exists because a finalist
+      # may sit a SPECIAL EXAM (January) for a module failed with a final mark (best of
+      # main/supp) in special_exam_band; passing it (and what they are registered for)
+      # completes the degree. So chart C4 "final year, few modules left" = every
+      # prescribed academic module still outstanding after the judged semester is
+      # EITHER registered in a later block of the same calendar year OR special-exam
+      # eligible, with at most last_chance_max_modules special-exam modules. Modules
+      # being taken now do not count toward the limit. Otherwise a person decides.
+      last_chance_max_modules: 2
+      special_exam_band: [45, 49]
+      # DECISION (D-ERS-10, Justin Pringle, 2026-12-01): gap semesters (guide section
+      # 2) -- a student not registered in the semester just before the judged one
+      # enters on the LAST TERM DECISION (newest earlier code), not on the colour of
+      # the last stated period.
+      # DECISION (D-ERS-11, Justin Pringle, 2026-12-01): chart B4 / Procedures
+      # 6.1.3.4 and 6.1.7 -- an orange student below minimum progression who has been
+      # red (a red or exclusion code, or a red colour) since their last green or blue
+      # period takes the tree-C appeal path: FPMA without a previous appeal; with one,
+      # RAFC once if final year (D-ERS-25), else a person decides. A
+      # previous appeal is a code in RAPB, RDPB, RASD, RDSD, RAAD, RDAD, RAFC or RPRA.
+      # DECISION (D-ERS-26, Justin Pringle, 2026-12-03): a decision counts by its DATE,
+      # not the period ITS files it under (ITS can file an appeal outcome under an
+      # earlier period). Judging period P, a decision dated after P's own decision (or,
+      # with none, after the end of P) was not yet known, so it is not a previous appeal.
+      # A line dated more than one semester after its period is "misfiled": never its
+      # period's own code, history only for periods judged after its date. Reader rule
+      # for every programme, in ers_check.py (known_at, misfiled).
+      # DECISION (D-ERS-12, Justin Pringle, 2026-12-01): chart C1 "probation targets
+      # met" = credits PASSED in the semester >= min(probation_target, X), where X is
+      # the prescribed academic credits still outstanding in modules offered that
+      # semester. The lower X applies only when the degree can be finished within two
+      # semesters (each semester's outstanding credits fit one normal load and no
+      # outstanding module waits on another except a prerequisite run this semester
+      # or in the module's own semester, D-ERS-27); otherwise the target is the
+      # full 56 (guide code table; Procedures 5.3.5, 6.3.4.4).
+      # DECISION (D-ERS-27, Justin Pringle, 2026-12-03): committee rule, "a student
+      # can register for both a module and its prereq if they can complete in 2
+      # semesters (i.e. that year)". So a module and its prerequisite outstanding
+      # in the same semester no longer block the D-ERS-12 test, and a student who
+      # passes that test may register such a module alongside its prerequisite
+      # (same semester or earlier in the year). Everyone else is unchanged.
+      # Confirmed (Justin Pringle, 2026-12-03): the probation letter tells students to
+      # register 56; "passed everything registered" below 56 does NOT meet the target.
+      # Staff moving such students to PROB (ERS calibration, 2026 S1) is an error.
+      # DECISION (D-ERS-16, pending Justin Pringle confirmation, 2026-12-01): when no
+      # prescribed academic credits are outstanding in modules offered in the judged
+      # semester (only electives, or only next semester's modules, are left), the
+      # D-ERS-12 exception does not apply and the target stays the full
+      # probation_target -- never 0, so passing nothing can never meet it. Question
+      # for Justin: do outstanding ELECTIVE credits count toward the completion
+      # exception (a lower target)?
+      probation_target: 56
+      # DECISION (D-ERS-13, Justin Pringle, 2026-12-01): good standing is judged in
+      # CREDITS, as Procedures 6.1.3.2-3 and the flowchart say -- credits passed to
+      # date >= the p75 column below AND credits passed this semester >= 70% of one
+      # normal semester's load. Pass rates are shown, never decide.
+      # DECISION (D-ERS-29, Justin Pringle, 2026-12-03): narrows D-ERS-13, following the
+      # Robot System Chart tree A step A2. A student entering green (or new) is judged on
+      # THIS semester's credits only (>= 70% of one normal load); the p75 line to date
+      # no longer turns them orange. The p75 line still applies to rehabilitation of an
+      # orange student (tree B) and to anyone entering orange or red. Minimum
+      # progression is unchanged. Justin's view: this is a flaw in the chart -- 70% a
+      # semester against 75% to date lets a green student slide -- and he is raising
+      # it with UKZN.
+      # DECISION (D-ERS-14, Justin Pringle, 2026-12-01): chart A1 -- a tree-A student
+      # (entering green, blue or new) with every module to date passed and a
+      # credit-weighted average of at least blue_average is BLUE: shown as
+      # "exceptional", treated as green by every comparison and rule (a registrar
+      # green vs engine blue agrees; caps and auto-clear read green).
+      blue_average: 75
+      # DECISION (D-ERS-15, Justin Pringle, 2026-12-01): a student on probation (red)
+      # -- and, fail-safe, one whose standing is REVIEW -- who registers MORE than
+      # probation_target credits is sent to a person ("on probation: more than 56
+      # credits registered"). One number for the target, the registration minimum
+      # and this cap; the old credit_cap tables are gone.
       # Progression thresholds by semesters completed (robot_system_logic Section 3).
       # Absolute passed-credit lines the standing engine reads; academics own every
       # number. Row = [min_progression, normal, p75_of_normal].
+      # DECISION (D-HB-1, Justin Pringle, 2026-12-02): the good-standing (p75) column follows
+      # the handbook into the fifth year and beyond (SE-BE15: 504, 576). A slow student is not rehabilitated
+      # against an earlier, lower line; they stay orange until they reach these.
       progression:
         1:  [48,  72,  54]
         2:  [96,  144, 108]
@@ -130,24 +324,64 @@ rules:
         6:  [288, 432, 324]
         7:  [336, 504, 378]
         8:  [384, 576, 432]
-        9:  [432, null, null]
-        10: [480, null, null]
+        9:  [432, null, 504]
+        10: [480, null, 576]
         11: [528, null, null]
         12: [576, null, null]
       # RISU (RISU-v1). School guide: "Implementation guide of RISU term decision
       # to first year students, after one semester of registration", point 2.
       # A first-year whose final MATH131 mark is below 40 AND who failed another
       # first-semester prerequisite module is advised to suspend semester 2.
-      # with_any_failed = the Y1S1 modules that gate a Y1S2 module in the
-      # `modules` list below (CHEM181->CHEM191, ENME1DR->ENCV1ED,
-      # MATH132->MATH142, PHYS151->PHYS152); test_risu keeps the two in step.
-      # The guide also names PHYS161 and CHEM161; neither is a Civil module.
+      # DECISION (D-ERS-9, Justin Pringle, revised 2026-12-02): with_any_failed is
+      # physics (PHYS151 or PHYS161) "or another prerequisite module such as
+      # chemistry" (guide point 2): every first-semester module that is a
+      # prerequisite for a second-semester one -- CHEM181/CHEM161, MATH132 (for
+      # MATH142) and ENME1DR (for ENCV1ED). ENCH1TC gates nothing, so it is not
+      # listed. Augmented has no RISU rule.
+      # DECISION (D-ERS-23, Justin Pringle, 2026-12-03; refines D-ERS-9): the
+      # MATH131 gate is judged on the BEST mark the student earned (main or supp).
+      # A supp missed or forfeited with no mark (FX, or any fail without a mark)
+      # is not "below 40" when the main mark was 40 or more. Only with no mark at
+      # all does "a fail carrying no mark is below any gate" still apply.
+      # DECISION (D-ERS-24, Justin Pringle, 2026-12-03; extends D-ERS-9/D-ERS-23):
+      # RISU also fires when the student cannot reach minimum progression by year
+      # end ("forced to suspend; that is enforced"): credits passed in semester 1
+      # (after supps) + credits of the semester-2 first-year modules they may now
+      # register (prerequisites met, capped at one normal load) < progression row
+      # 2's minimum (96). Either route gives RISU; the label says which, or both.
+      # Needs the rule file (ers_check.assess); without it only the MATH131 route runs.
       # Returning RISU students re-enter on RISK (ers_check.INCOMING_ALIASES).
       risu:
         rule_id: RISU-v1
         gate: {code: MATH131, below: 40}
-        with_any_failed: [CHEM181, ENME1DR, MATH132, PHYS151]
+        with_any_failed: [PHYS151, PHYS161, CHEM181, CHEM161, MATH132, ENME1DR]
+  # DECISION (D-HB-5, Justin Pringle, 2026-12-04): isiZulu (BR9). Degree
+  # complete needs an approved isiZulu module passed (listed here) or an
+  # isiZulu exemption on record. The isiZulu electives are for mother-tongue
+  # students or those who took isiZulu as a first language at school, and the
+  # isiZulu department clears a mother-tongue student who did not; the ERS
+  # cannot show that, so without a pass or an exemption a person decides
+  # ("mother-tongue student? check with the isiZulu department"), never DC.
+  # DECISION (D-HB-5 amendment, Justin Pringle, 2026-12-04): the ZULM modules
+  # are the mother-tongue isiZulu modules, taken INSTEAD of ZULN101. A ZULM
+  # pass satisfies BR9 and fills the "ZULN101 or electives" slot as ZULN101
+  # does (so every ZULM code is also on the elective list below). Codes
+  # from the ERS record, Dec 2026. The higher ZULM modules (203, 301, 303)
+  # count too (Justin, 4 Dec): they likely need ZULM101 first, and in the
+  # record every student with one has a first-year ZULM pass or a ZULN101
+  # exemption, so they change no one's result today.
+  isizulu:
+    modules: [ZULN101, ZULM101, ZULM102, ZULM105, ZULM106, ZULM203,
+              ZULM301, ZULM303]
   electives:              # degree elective rule (completion.py)
+    # DECISION (D-HB-6, Justin Pringle, 2026-12-04): electives follow the
+    # handbook. SE-BE14: (1) at least one Level-4 8-credit School of Engineering
+    # elective and (2) 24 credits of electives at any level in any college --
+    # the 32 below. The curriculum's other 16 elective credits are the "ZULN101
+    # or electives" slot: the 576 total (D-HB-3) and isiZulu (D-HB-5) cover it.
+    # Only modules on the `options` list below complete a degree on their own;
+    # an elective pass off the list that the degree needs goes to a person
+    # (Academic Leader approval, SE-BE8/14), never rejected or auto-cleared.
     # (1) one Level-4 8-credit School-of-Engineering elective, PLUS
     # (2) 24 further elective credits at any level, any college.
     min_other_credits: 24
@@ -160,14 +394,22 @@ rules:
     # by the semester the module is offered in, so the student sees only what they
     # may actually take in that slot. Module facts (name, credits, level, blocks)
     # are NOT repeated here -- they come from catalogue/modules.yaml.
+    # DECISION (D-HB-6 amendment, Justin Pringle, 2026-12-04): MGNT102
+    # (Management 120, 16cr), ARCH105 and ARCH106 (History of Architecture
+    # 1A/1B, 8cr each) and ENME4EM (Energy Management, Level 4, 8cr) are
+    # approved electives. They count under the same rule above; ENME4EM can
+    # be the Level-4 School of Engineering elective. Not yet in catalogue/.
     options:
       - ACCT103
       - ANTH101
+      - ARCH105
+      - ARCH106
       - ECHS101
       - ECON101
       - ENEL4EB
       - ENEL4EE
       - ENGL102
+      - ENME4EM
       - FREN101
       - HIST104
       - HIST105
@@ -175,6 +417,7 @@ rules:
       - LAWS1AS
       - LING101
       - LING102
+      - MGNT102
       - POLS101
       - POLS102
       - PSYC102
@@ -185,6 +428,9 @@ rules:
       - ZULM102
       - ZULM105
       - ZULM106
+      - ZULM203
+      - ZULM301
+      - ZULM303
       - ZULN101
       - ZULN102
 
@@ -243,10 +489,14 @@ modules:
   - code: ENSV2SE
     year: 2
     sem: 1
-    # Sheet: ">= 62cr level 1, >=32cr core, >=2 sem reg". "core" credits are not
-    # tracked separately, so the 62cr-L1 + 2-semester gates stand in for it.
+    # DECISION (D-HB-11, Justin Pringle, 2026-12-04): the handbook prints no
+    # prerequisite for ENSV2SE or GEOL215; keep the School sheet's gate, which is
+    # College rule SAS-BS3(d)(i) for any Level-2 module: two semesters registered
+    # and at least 64 Level-1 credits (was 62). The rule's "at least 32 of them
+    # compulsory" is not checked separately: it only matters for a student with
+    # 32 or more Level-1 credits from outside the programme.
     prereqs:
-      - {min_credits: 62, level: 1}
+      - {min_credits: 64, level: 1}
       - {min_sem: 2}
   - code: MATH238
     year: 2
@@ -274,7 +524,7 @@ modules:
     year: 2
     sem: 2
     is_dp: true
-    prereqs: [ENCV2MT]          # sheet: ENCV2MT (DP)
+    prereqs: [{code: ENCV2MT, min_mark: 40}]   # sheet: ENCV2MT (DP); D-ERS-40
   - code: ENCV2SB
     year: 2
     sem: 2
@@ -286,13 +536,13 @@ modules:
   - code: GEOL215
     year: 2
     sem: 2
-    prereqs:                    # sheet: same aggregate gate as ENSV2SE
-      - {min_credits: 62, level: 1}
+    prereqs:                    # same gate as ENSV2SE (D-HB-11)
+      - {min_credits: 64, level: 1}
       - {min_sem: 2}
   - code: MATH248
     year: 2
     sem: 2
-    prereqs: [MATH238, MATH141]
+    prereqs: [{code: MATH238, min_mark: 40}, MATH141]   # D-ERS-40
 
   # ---- Year 3, Semester 1 -------------------------------------------------
   - code: ENCV3FA
@@ -302,12 +552,17 @@ modules:
   - code: ENCV3G1
     year: 3
     sem: 1
-    # Sheet: ">= 144cr total, >=32cr level 2, passed all 1st year". There are
-    # exactly 144 level-1 credits in the programme, so min_credits:144 level:1
-    # encodes "passed all first year" (and subsumes the 144-total gate).
+    # DECISION (D-HB-8 and D-HB-11, Justin Pringle, 2026-12-04): the handbook
+    # prints no prerequisite for ENCV3G1; keep the School sheet's gate, which is
+    # College rule SAS-BS3(d)(ii) for any Level-3 module: four semesters
+    # registered, 144 credits in total including 32 at Level 2, and every
+    # compulsory Level-1 module passed. "144 Level-1 credits" let an elective
+    # stand in for a failed first-year module; it no longer can.
     prereqs:
-      - {min_credits: 144, level: 1}
+      - {min_sem: 4}
+      - {min_credits: 144}
       - {min_credits: 32, level: 2}
+      - {core_level: 1}
   - code: ENCV3ST
     year: 3
     sem: 1
@@ -320,18 +575,18 @@ modules:
   - code: STAT370
     year: 3
     sem: 1
-    prereqs: [MATH248]          # sheet: MATH248 (DP)
+    prereqs: [{code: MATH248, min_mark: 40}]   # sheet: MATH248 (DP); D-ERS-40
 
   # ---- Year 3, Semester 2 -------------------------------------------------
   - code: ENCV3CW
     year: 3
     sem: 2
     is_dp: true
-    prereqs: [ENCV3ST, ENCV2SD] # sheet: ENCV3ST (DP); ENCV2SD
+    prereqs: [{code: ENCV3ST, min_mark: 40}, ENCV2SD]   # sheet: ENCV3ST (DP); ENCV2SD; D-ERS-40
   - code: ENCV3FB
     year: 3
     sem: 2
-    prereqs: [ENCV2FL, STAT370]
+    prereqs: [ENCV2FL, {code: STAT370, min_mark: 40}]   # D-ERS-40
   - code: ENCV3G2
     year: 3
     sem: 2
@@ -344,6 +599,10 @@ modules:
     year: 3
     sem: 2
     prereqs: [ENCV3G1, ENCV3TT, GEOL215]
+  # DECISION (D-HB-7, Justin Pringle, 2026-12-04): MATH360 (Numerical Methods)
+  # never counts for ENCV3MS. Pairing them was a past mistake (ITS still lists
+  # them as substitutes in its_reference.yaml, which the engines never read).
+  # No equivalence here, so a student with MATH360 still owes ENCV3MS.
   - code: ENCV3MS
     year: 3
     sem: 2
@@ -354,9 +613,11 @@ modules:
   - code: ENCH4ML
     year: 4
     sem: 1
-    # Sheet: "All first year modules, 96 credits of 2nd year modules".
+    # DECISION (D-HB-8, Justin Pringle, 2026-12-04): handbook, "All first, and at
+    # least 96 credits of second year modules, must be completed": every
+    # compulsory Level-1 module passed (was any 144 Level-1 credits).
     prereqs:
-      - {min_credits: 144, level: 1}
+      - {core_level: 1}
       - {min_credits: 96, level: 2}
   - code: ENCV4GS
     year: 4
@@ -381,6 +642,10 @@ modules:
   - code: ENCV4DE
     year: 4
     sem: 2
+    # DECISION (D-HB-10, Justin Pringle, 2026-12-04): a DP workshop (zero-credit
+    # DP module: ENCV1EP, ENCV2MW, ENCV3CW) marked "Continuing" on the ERS counts
+    # for registering the capstone: "students can register for capstone". It is
+    # NOT a pass for the degree-complete list (still DGOR there).
     # Sheet: "Passed all preceding core modules in Program". The Loader derives
     # this from the module list below -- every prescribed module in an earlier
     # (year, sem) slot. Do NOT hand-list it: the hand-written version included
@@ -400,11 +665,23 @@ modules:
       - {min_year: 4}           # sheet: only 4th-year registrations permitted
   - {code: "ELECTIVE_Y4S2", name: "Elective", credits: 16, year: 4, sem: 2, type: elective}
 
-# ── Ingest scope ──────────────────────────────────────────────────────────────
-# The mainstream Civil ERS lists augmented (ENGEAP) students in the years their
-# section plan reads ENG-CV — they follow the mainstream curriculum after the
-# augmented foundation. They are owned by ENG-CIVIL-AUG, so defer them here rather
-# than claim them into mainstream. CT-ENG (college transfer) students are genuine
-# mainstream entrants and are kept. — Justin Pringle 2026-08-25
-ingest:
-  exclude_access: [ENGEAP]
+# ── Health page: entry routes shown separately ───────────────────────────────
+# DECISION (D-ERS-35, Justin Pringle, 2026-12-03; replaces the 2026-08-25
+# ingest exclusion): every student the Civil ERS lists is a Civil student for
+# that run. Augmented-entry (ENGEAP) students move from the Augmented ERS to the
+# Civil ERS when they reach the mainstream plan, and no run lists anyone in
+# both, so excluding them only lost their mainstream years (60 students were on
+# no list at all). On the health page their cohort figures (intake, throughput,
+# time to degree) are kept apart from direct entrants and shown as a labelled
+# count; module pass rates include everyone who sat the module.
+health:
+  separate_access:
+    ENGEAP: Augmented entry
+
+# DECISION (D-ERS-36, Justin Pringle, 2026-12-03): an augmented-entry (ENGEAP)
+# student in the Civil record has their academic standing judged by the
+# Augmented Civil rules, as the registrar does, also after they move to the
+# mainstream plan. Degree completion stays on the Civil requirements. Backtest
+# on their 885 periods: Civil rules 20.5%, Augmented rules 83.7% (decided).
+ers_by_access:
+  ENGEAP: augmented_civil.yaml

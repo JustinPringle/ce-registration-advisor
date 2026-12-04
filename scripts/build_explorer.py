@@ -32,6 +32,19 @@ import regadvisor_engine as eng        # noqa: E402
 
 TEMPLATE = Path(__file__).with_name("explorer_template.html")
 ENGINE_JS = Path(__file__).with_name("ra_engine.js")
+PLAN_JS = Path(__file__).with_name("plan_share.js")
+PROMPT_TEMPLATE = Path(__file__).with_name("chatbot_prompt_template.txt")
+HELP_TEMPLATE = Path(__file__).with_name("help_template.html")
+
+# Where students send questions. Printed on the public help page and in the
+# chatbot instructions, so change it here and rebuild.
+CONTACT = {
+    "EMAIL": "justin.j.pringle@gmail.com",
+    "CC": "pringlej@ukzn.ac.za",
+    "SUBJECT": "CE-REG 2027",
+    "NAME": "Assoc. Prof. Justin Pringle, Programme Coordinator, Civil Engineering",
+    "EXPLORER": "https://justinpringle.github.io/ce-registration-advisor/explorer.html",
+}
 
 # The module catalogue (name, credits, level per module) is generated upstream by
 # reg_advisor's scripts/build_catalogue.py from the ITS extract and vendored here
@@ -146,6 +159,72 @@ def parity_for(cur: dict) -> list[dict]:
     return cases
 
 
+def prereq_text(term) -> str:
+    """One readable line per prerequisite expression (mirrors the page's prereqSummary)."""
+    if term is None:
+        return ""
+    if isinstance(term, str):
+        return term
+    if isinstance(term, list):
+        return " and ".join(filter(None, (prereq_text(t) for t in term)))
+    if "all" in term:
+        if len(term["all"]) > 6:
+            return f"all {len(term['all'])} preceding core modules"
+        return " and ".join(filter(None, (prereq_text(t) for t in term["all"])))
+    if "any" in term:
+        return "(" + " or ".join(prereq_text(t) for t in term["any"]) + ")"
+    if "any_n" in term:
+        return f"{term['any_n']} of (" + ", ".join(prereq_text(t) for t in term["of"]) + ")"
+    if "code" in term:
+        if term.get("soft"):
+            return f"{term['code']} (recommended)"
+        return f"{term['code']} (mark of at least {term['min_mark']})" if term.get("min_mark") is not None else term["code"]
+    if "min_year" in term:
+        return f"in year {term['min_year']} or later"
+    if "min_sem" in term:
+        return f"{term['min_sem']} or more semesters registered"
+    if "min_credits" in term:
+        lvl = f" at level {term['level']}" if term.get("level") is not None else ""
+        return f"at least {term['min_credits']} credits{lvl}"
+    if "review" in term:
+        return "coordinator decides"
+    return ""
+
+
+def write_student_files(payload: dict, out_dir: Path) -> None:
+    """The chatbot instructions and the help page, from the same payload as the page."""
+    blocks = []
+    for p in payload["programmes"].values():
+        rows = [f"PROGRAMME: {p['name']} (code {p['code']})",
+                "Code | Module | Credits | Placement | Level | Prerequisites"]
+        for m in p["modules"]:
+            place = ("Augmented year" if m["year"] == 0 else f"Year {m['year']}") + f" Sem {m['sem']}"
+            kind = " (DP, no credit)" if m["isDp"] else (" (elective slot)" if m["type"] == "elective" else "")
+            pre = "; ".join(filter(None, (prereq_text(t) for t in m["prereqs"]))) or "none"
+            rows.append(f"{m['code']} | {m['name']}{kind} | {m['credits']} | {place} | {m['level']} | {pre}")
+        c = p["rules"].get("concession") or {}
+        if c:
+            rows.append(f"Concession rule: a module may show 'concession possible' when the student is at most "
+                        f"{c.get('max_missing', 1)} prerequisite short, sat that prerequisite with at least "
+                        f"{c.get('prereq_floor')}%, and the average of passed modules is at least {c.get('min_gpa')}. "
+                        f"It is an application an academic decides, never automatic.")
+        opts = (p["rules"].get("electives") or {}).get("options") or []
+        if opts:
+            rows.append("Approved electives: " + ", ".join(
+                f"{o} {payload['electiveCatalogue'].get(o, {}).get('name', '')}".strip() for o in opts))
+        if p.get("refer"):
+            rows.append("Arranged with the Programme Coordinator (the tool does not decide): " + ", ".join(p["refer"]))
+        blocks.append("\n".join(rows))
+
+    fill = dict(CONTACT, MODULES="\n\n".join(blocks),
+                PROGRAMMES=", ".join(p["name"] for p in payload["programmes"].values()))
+    for template, name in ((PROMPT_TEMPLATE, "chatbot_prompt.txt"), (HELP_TEMPLATE, "help.html")):
+        text = template.read_text()
+        for k, v in fill.items():
+            text = text.replace("{{" + k + "}}", v)
+        (out_dir / name).write_text(text)
+
+
 def main(argv: list[str]) -> int:
     src = Path(argv[1]) if len(argv) > 1 else (ROOT / "programmes")
     dest = Path(argv[2]) if len(argv) > 2 else (ROOT / "explorer.html")
@@ -184,12 +263,17 @@ def main(argv: list[str]) -> int:
     cat = pl.load_catalogue(str(CATALOGUE))
     wanted = {c for p in programmes.values()
               for c in ((p["rules"].get("electives") or {}).get("options") or [])}
+    # The catalogue holds every listed elective ITS offers this year (reg_advisor's
+    # build_catalogue --programmes). A listed code missing from it is not offered,
+    # so a student cannot register it: leave it off the page, and say so loudly.
     missing = sorted(c for c in wanted if c not in cat)
     if missing:
-        sys.exit(f"elective options absent from the catalogue: {', '.join(missing)}\n"
-                 f"Either the code is wrong in the programme YAML or the ITS "
-                 f"extract predates it. A silent drop would hide an option from "
-                 f"every student, so this is a build failure.")
+        print(f"WARNING: not offered this year (absent from the catalogue), left off "
+              f"the elective lists: {', '.join(missing)}")
+        wanted -= set(missing)
+        for p in programmes.values():
+            el = p["rules"].get("electives") or {}
+            el["options"] = [c for c in el.get("options") or [] if c not in missing]
     elective_catalogue = {
         c: {"name": cat[c].get("name", c), "credits": cat[c].get("credits", 0),
             "level": cat[c].get("level"), "blocks": cat[c].get("blocks") or [1, 2]}
@@ -207,9 +291,12 @@ def main(argv: list[str]) -> int:
 
     html = TEMPLATE.read_text()
     html = html.replace("/*__RA_ENGINE__*/", ENGINE_JS.read_text())
+    html = html.replace("/*__PLAN_SHARE__*/", PLAN_JS.read_text())
     html = html.replace("/*__PAYLOAD__*/null", json.dumps(payload))
     html = html.replace("/*__PARITY__*/null", json.dumps(parity))
     dest.write_text(html)
+
+    write_student_files(payload, dest.parent)
 
     total = sum(len(p["modules"]) for p in programmes.values())
     print(f"Wrote {dest} — {len(programmes)} programme(s), {total} modules, "

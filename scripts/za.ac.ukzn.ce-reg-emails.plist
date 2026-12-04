@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>za.ac.ukzn.ce-reg-emails</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/justinpringle/Developer/ce-registration-advisor/scripts/run_student_emails.sh</string></array>
+  <!-- Every day at 07:30; if the Mac was asleep, it runs when it wakes. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+</dict>
+</plist>
