@@ -43,11 +43,20 @@ and sends it himself. You never send, forward, trash or delete anything.**
    - Uses the checker's report for anything about what they may register, and says what the
      verdicts mean (see `chatbot_prompt.txt`, sections "WHAT THE VERDICTS MEAN" and the module table).
    - If there is no plan link and the question depends on their record, asks them to use the
-     explorer (https://justinpringle.github.io/ce-registration-advisor/explorer.html), press
-     "Copy my plan" and reply with it.
+     start page (https://justinpringle.github.io/ce-registration-advisor/), follow step 1 in
+     the explorer, press "Copy my plan" and reply with it.
    - If they attached files: says that attachments are not opened and asks for the copied plan instead.
-   - Never promises an outcome, a follow-up or a procedure; says only that concessions are
-     decided by an academic. Justin adds how and when.
+   - If they ask for a concession (or the plan shows Concession possible or Timetable clash for a
+     module they want): says they are welcome to apply through the CAES request form
+     (https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1idoItCpDUeMFbFGsBktUQlRSs1yoBlEoN97kM2z_aZUNkw2Q1laNzAxRFVNU1BMTTNQMkhDQk5XUC4u)
+     with a half-page motivation in the form covering: 1. the request (module, semester, which
+     rule they ask to relax); 2. why now (effect on their progress); 3. their record (average of
+     passed modules, mark in the prerequisite, what they will do differently in a repeat);
+     4. their plan (how they will manage the load or the clash). Fill these in with the specifics
+     of their case where the email and checker give them; never invent circumstances.
+     Never say how likely it is to succeed.
+   - Never promises an outcome or a follow-up; says only that concessions are decided by an
+     academic. Justin adds when they will hear.
    - Ends: "Kind regards / Assoc. Prof. Justin Pringle / Programme Coordinator, Civil Engineering" and then
      "(This reply was prepared with an AI assistant and checked by me before sending.)"
 6. Label the thread:

@@ -93,11 +93,19 @@ var OUTCOME = {
   elective:            "Elective"
 };
 
+/* The capstone gate's rule names every earlier core module (about 40 codes).
+   When the full rule is too long to read, show only what the engine says is
+   still missing. Short rules are shown in full. */
+var LONG_REASON = 110;
 function reason(r){
   if(!r) return "";
   if(r.clash) return r.clash.reason;
-  if(r.pc && r.pc.unmet && r.pc.unmet.length) return r.pc.unmet.join("; ");
-  if(r.pc && r.pc.missing && r.pc.missing.length) return "outstanding: " + r.pc.missing.join(", ");
+  var missing = (r.pc && r.pc.missing) || [];
+  if(r.pc && r.pc.unmet && r.pc.unmet.length){
+    var full = r.pc.unmet.join("; ");
+    return (full.length > LONG_REASON && missing.length) ? "still needed: " + missing.join(", ") : full;
+  }
+  if(missing.length) return "outstanding: " + missing.join(", ");
   return "";
 }
 
@@ -174,5 +182,5 @@ function report(RA, payload, st, link){
   return out.join("\n");
 }
 
-root.PLAN = {encode:encode, decode:decode, transcript:transcript, report:report};
+root.PLAN = {encode:encode, decode:decode, transcript:transcript, report:report, reason:reason};
 })(typeof window !== "undefined" ? window : globalThis);

@@ -18,6 +18,7 @@ If the mirror ever drifts from the engine, the footer chip goes red.
 from __future__ import annotations
 
 import json
+from datetime import date
 import sys
 from pathlib import Path
 
@@ -34,7 +35,7 @@ TEMPLATE = Path(__file__).with_name("explorer_template.html")
 ENGINE_JS = Path(__file__).with_name("ra_engine.js")
 PLAN_JS = Path(__file__).with_name("plan_share.js")
 PROMPT_TEMPLATE = Path(__file__).with_name("chatbot_prompt_template.txt")
-HELP_TEMPLATE = Path(__file__).with_name("help_template.html")
+START_TEMPLATE = Path(__file__).with_name("start_template.html")   # builds index.html
 
 # Where students send questions. Printed on the public help page and in the
 # chatbot instructions, so change it here and rebuild.
@@ -43,7 +44,12 @@ CONTACT = {
     "CC": "pringlej@ukzn.ac.za",
     "SUBJECT": "CE-REG 2027",
     "NAME": "Assoc. Prof. Justin Pringle, Programme Coordinator, Civil Engineering",
+    # The link students are given: the start page (index.html), which walks them
+    # through the steps and opens the explorer. Plan links stay on explorer.html.
+    "START": "https://justinpringle.github.io/ce-registration-advisor/",
     "EXPLORER": "https://justinpringle.github.io/ce-registration-advisor/explorer.html",
+    # The Faculty (CAES) form for concession and registration requests.
+    "CAES_FORM": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1idoItCpDUeMFbFGsBktUQlRSs1yoBlEoN97kM2z_aZUNkw2Q1laNzAxRFVNU1BMTTNQMkhDQk5XUC4u",
 }
 
 # The module catalogue (name, credits, level per module) is generated upstream by
@@ -192,7 +198,10 @@ def prereq_text(term) -> str:
 
 
 def write_student_files(payload: dict, out_dir: Path) -> None:
-    """The chatbot instructions and the help page, from the same payload as the page."""
+    """The chatbot instructions and the start page, from the same payload as the page.
+
+    The start page (index.html) is the only copy of the student steps. help.html is
+    kept as a forwarder so old links and bookmarks still land on it."""
     blocks = []
     for p in payload["programmes"].values():
         rows = [f"PROGRAMME: {p['name']} (code {p['code']})",
@@ -216,13 +225,26 @@ def write_student_files(payload: dict, out_dir: Path) -> None:
             rows.append("Arranged with the Programme Coordinator (the tool does not decide): " + ", ".join(p["refer"]))
         blocks.append("\n".join(rows))
 
-    fill = dict(CONTACT, MODULES="\n\n".join(blocks),
+    fill = dict(CONTACT, BUILT=date.today().isoformat(), MODULES="\n\n".join(blocks),
                 PROGRAMMES=", ".join(p["name"] for p in payload["programmes"].values()))
-    for template, name in ((PROMPT_TEMPLATE, "chatbot_prompt.txt"), (HELP_TEMPLATE, "help.html")):
+    for template, name in ((PROMPT_TEMPLATE, "chatbot_prompt.txt"), (START_TEMPLATE, "index.html")):
         text = template.read_text()
         for k, v in fill.items():
             text = text.replace("{{" + k + "}}", v)
         (out_dir / name).write_text(text)
+    (out_dir / "help.html").write_text(HELP_FORWARD)
+
+
+# help.html was the old help page; it now forwards to the start page.
+HELP_FORWARD = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 registration: start here</title>
+<meta http-equiv="refresh" content="0; url=index.html">
+</head><body style="font:16px sans-serif;padding:24px">
+<p>This page has moved: <a href="index.html">2027 registration: start here</a>.</p>
+</body></html>
+"""
 
 
 def main(argv: list[str]) -> int:

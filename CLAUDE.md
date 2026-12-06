@@ -5,7 +5,8 @@ The **student-facing** side of reg_advisor. Students open the Curriculum Explore
 (GitHub Pages, published from `main`), enter their marks, tick the modules they want,
 print an advisory record, or press "Copy my plan" to email it or give it to a chatbot.
 
-- `explorer.html`, `help.html`, `chatbot_prompt.txt` are **built**: edit the templates
+- `index.html` (the start page students are given), `explorer.html`, `help.html` (forwards to
+  the start page), `chatbot_prompt.txt` are **built**: edit the templates
   in `scripts/` and run `python3 scripts/build_explorer.py`.
 - `scripts/plan_share.js`: the share link and plain-text report (used by the page and by
   `scripts/check_plan.js`, which re-checks a plan from an email).
