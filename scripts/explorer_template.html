@@ -252,6 +252,9 @@ footer .v{font-weight:600}
   footer{right:0;position:static}
   .cell{width:calc(50% - 3px)}
 }
+.howto{margin:8px 16px; padding:7px 14px; border:1px solid var(--rule); border-radius:8px;
+  background:var(--blue-soft); font-size:13px; color:var(--ink)}
+.howto a{color:var(--blue); font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- identity block (who the record belongs to) ---------- */
@@ -284,7 +287,7 @@ footer .v{font-weight:600}
 @media print{
   @page{size:A4 portrait; margin:12mm 11mm 14mm}
   html,body{background:#fff; color:#000; font-size:9.6pt; line-height:1.32}
-  header,.toolbar,.keybar,#inspector,#leaders,footer,.sheet-wrap,aside{display:none!important}
+  header,.toolbar,.howto,.keybar,#inspector,#leaders,footer,.sheet-wrap,aside{display:none!important}
   main{display:block; margin:0; padding:0}
   .print-only{display:block}
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
@@ -367,7 +370,7 @@ footer .v{font-weight:600}
   <h1>Curriculum explorer</h1>
   <span class="meta">Programme <b id="progName">—</b></span>
   <span class="spacer"></span>
-  <span class="meta" id="privacy">No student data — curriculum only · source: reg_advisor</span>
+  <span class="meta" id="privacy">Your marks stay in this browser. Nothing is sent anywhere.</span>
 </header>
 
 <div class="toolbar">
@@ -389,8 +392,11 @@ footer .v{font-weight:600}
   <button class="chip" id="clear">Clear all</button>
   <button class="chip" id="print" title="Save as PDF or print the advisory record">Advisory record</button>
   <button class="chip" id="share" title="Copies a link and a plain-text summary of your plan, without your name or student number">Copy my plan</button>
-  <a class="chip" href="help.html" target="_blank" rel="noopener">Ask a question</a>
+  <a class="chip" href="index.html" target="_blank" rel="noopener" title="The steps, what the colours mean, concessions and who to ask (opens in a new tab; your marks stay here)">Ask a question</a>
 </div>
+
+<p class="howto">New here? <a href="index.html" target="_blank" rel="noopener">Read the steps first</a>.
+  In short: click a module to type your mark, press <b>+</b> on each module you want in 2027, then <b>Copy my plan</b>.</p>
 
 <div class="keybar">
   <span class="label">Key</span>
@@ -403,7 +409,7 @@ footer .v{font-weight:600}
   <span class="kk"><i class="sw clash"></i>Timetable clash — take the lower level first</span>
   <span class="kk"><i class="sw review"></i>Review — see coordinator</span>
   <span class="kk"><i class="sw dp"></i>DP (no credit)</span>
-  <span class="kk"><i class="sw plan"></i>In my registration plan (tick the box on a card)</span>
+  <span class="kk"><i class="sw plan"></i>In my registration plan (press + on a card)</span>
   <span class="spacer"></span>
   <span class="note">Prerequisites, progression &amp; timetable clashes — not load limits or term decisions.</span>
 </div>
@@ -426,7 +432,7 @@ footer .v{font-weight:600}
   <div><span class="k">Concession</span><span class="v" id="sConc">0</span></div>
   <div><span class="k">Blocked</span><span class="v" id="sBlocked">0</span></div>
   <div><span class="k">Planned</span><span class="v" id="sPlan">0 cr</span></div>
-  <div><span class="k">Engine parity</span><span class="dot" id="pDot"></span><span class="v" id="sParity">—</span></div>
+  <div><span class="k">Self-check</span><span class="dot" id="pDot"></span><span class="v" id="sParity">—</span></div>
 </footer>
 
 <script>/*__RA_ENGINE__*/</script>
@@ -935,7 +941,9 @@ function drawLeaders(){
 
 function select(code){ selected = code; render();
   const cell = document.querySelector(`.cell[data-code="${code}"]`);
-  if(cell && document.activeElement !== document.body) cell.focus(); }
+  if(cell && document.activeElement !== document.body) cell.focus();
+  if(code && matchMedia("(max-width:900px)").matches)
+    document.getElementById("inspector").scrollIntoView({behavior:"smooth", block:"start"}); }
 
 /* =====================================================================
    The advisory record — what the student hands to an academic.
@@ -1085,14 +1093,9 @@ function buildPrintout(t){
   }
 
   const slot   = s => s.year === 0 ? "Aug·S" + s.sem : "Y" + s.year + "·S" + s.sem;
-  /* Reasons come back as raw expressions. The capstone gate's reason names every
-     core module, so clip anything longer than a line an adviser would read. */
+  /* PLAN.reason already shortens the capstone gate; clip anything still too long. */
   const clip = s => { s = String(s); return s.length > 110 ? s.slice(0,107) + "…" : s; };
-  const why    = e => e.clash ? clip(e.clash.reason)
-                    : (e.pc && e.pc.unmet && e.pc.unmet.length) ? clip(e.pc.unmet.join("; "))
-                    : (e.pc && e.pc.missing && e.pc.missing.length)
-                        ? clip("outstanding: " + e.pc.missing.join(", "))
-                    : "—";
+  const why    = e => clip(PLAN.reason(e)) || "—";
   const planRow = x => `<tr><td class="c-code">${esc(shownCode(x.code))}</td><td>${esc(shownName(x.code, x.m))}</td>
       <td class="num">${x.m.credits}</td><td>${esc(OUTCOME[x.e.verdict] || "—")}${
       x.e.repeat ? " (repeat)" : ""}</td>
@@ -1318,8 +1321,8 @@ document.getElementById("share").addEventListener("click", async () => {
   document.getElementById("sParity").textContent = `${pass}/${total}`;
   document.getElementById("pDot").className = "dot " + (ok ? "ok" : "bad");
   document.getElementById("pDot").title = ok
-    ? "This page agrees with the reg_advisor engine."
-    : "This page disagrees with the reg_advisor engine — rebuild.";
+    ? "Self-check passed: this page applies the School's rules correctly."
+    : "Self-check failed: please tell the Programme Coordinator. Do not rely on this page until it is fixed.";
 })();
 
 window.addEventListener("resize", drawLeaders);
