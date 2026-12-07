@@ -25,9 +25,11 @@ and sends it himself. You never send, forward, trash or delete anything.**
 2. Search: `search_threads` with query `subject:"CE-REG 2027" newer_than:21d -in:drafts`.
 3. Seen-list: read `~/.reg_advisor/student_emails_seen.txt` (one Gmail message ID per line;
    may not exist yet). For each thread, `get_thread` (PLAIN_TEXT) and take its **latest message**.
-   Skip it if its ID is in the seen-list, or if it is Justin's reply (from
-   justin.j.pringle@gmail.com or pringlej@ukzn.ac.za with a subject starting "Re:").
-   A first message from Justin's own address is a test and is handled like any other.
+   Skip it if its ID is in the seen-list, or if it is Justin's reply: from Justin's address
+   (justin.j.pringle@gmail.com, which Gmail may show without the dots, or pringlej@ukzn.ac.za)
+   AND either the subject starts "Re:" or it is addressed to anyone other than Justin himself.
+   Add a skipped reply's ID to the seen-list too.
+   A message from Justin to himself only is a test and is handled like any other.
 4. Plan link: look in the latest message (and earlier ones in the thread) for a code starting
    `v=1&p=`. Gmail often re-wraps links, so it may read `v%3D1%26p%3D...`. Copy it exactly as
    found, up to the next space or `&source=`, and check the copy matches `^[A-Za-z0-9=&:,._%-]+$`.
@@ -47,7 +49,7 @@ and sends it himself. You never send, forward, trash or delete anything.**
      the explorer, press "Copy my plan" and reply with it.
    - If they attached files: says that attachments are not opened and asks for the copied plan instead.
    - If they ask for a concession (or the plan shows Concession possible or Timetable clash for a
-     module they want): says they are welcome to apply through the CAES request form
+     module they want): says they are welcome to apply through the CAES request form (it opens in January 2027)
      (https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1idoItCpDUeMFbFGsBktUQlRSs1yoBlEoN97kM2z_aZUNkw2Q1laNzAxRFVNU1BMTTNQMkhDQk5XUC4u)
      with a half-page motivation in the form covering: 1. the request (module, semester, which
      rule they ask to relax); 2. why now (effect on their progress); 3. their record (average of
@@ -70,3 +72,5 @@ and sends it himself. You never send, forward, trash or delete anything.**
 7. Append the latest message's ID to the seen-list (create `~/.reg_advisor/` if needed).
 8. Final output: counts only, plus Gmail thread links, for example
    `3 new: 2 Draft ready, 1 Needs Justin. <links>`. No names, numbers or marks.
+   The very last line must be exactly `SUMMARY new=N ready=R justin=J` (whole numbers; all 0
+   when nothing is new). The daily script reads it to notify Justin.
