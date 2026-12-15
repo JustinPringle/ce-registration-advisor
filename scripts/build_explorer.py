@@ -43,7 +43,7 @@ CONTACT = {
     "EMAIL": "justin.j.pringle@gmail.com",
     "CC": "pringlej@ukzn.ac.za",
     "SUBJECT": "CE-REG 2027",
-    "NAME": "Assoc. Prof. Justin Pringle, Programme Coordinator, Civil Engineering",
+    "NAME": "Prof Justin Pringle, Programme Coordinator, Civil Engineering",
     # The link students are given: the start page (index.html), which walks them
     # through the steps and opens the explorer. Plan links stay on explorer.html.
     "START": "https://justinpringle.github.io/ce-registration-advisor/",
