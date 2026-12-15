@@ -178,6 +178,13 @@ function report(RA, payload, st, link){
   else out.push("  (none)");
   out.push("");
   out.push(stopped + " other modules are blocked for now (prerequisites, a timetable clash, or a coordinator decision).");
+  var b = (p.rules || {}).br11;
+  if(b && b.module){
+    out.push("");
+    out.push("REMINDER: " + (b.name || b.module) + " (" + b.module + ", 0 credits) is compulsory for every student"
+      + " first registered in " + b.from_year + " or later, and needed to graduate. If that is you and you have"
+      + " not passed it, register for it.");
+  }
   out.push("Advisory only. This is not a registration; final registration is subject to Faculty approval.");
   return out.join("\n");
 }

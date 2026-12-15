@@ -1,4 +1,4 @@
-# modules.yaml — shared module catalogue for the Civil Engineering programmes.
+# modules.yaml — shared module catalogue for the programmes in programmes/.
 #
 # Facts about modules, nothing about curricula. Which slot a module fills, which
 # year it sits in and what a student must pass first are programme questions and
@@ -9,17 +9,17 @@
 #
 # GENERATED FILE — do not hand-edit. Regenerate with:
 #   python scripts/build_catalogue.py <GroupSetups.xlsx> <Prerequisite.xlsx> \
-#       --year 2027 --out catalogue/
+#       --year 2027 --out catalogue/ --programmes programmes/*.yaml
 
 meta:
   version: 2027.1
   calendar_year: 2027
-  generated: 2026-12-04
+  generated: 2026-12-14
   source: ITS extract, August 2026 (GroupSetups + Prerequisite, 2026-2027)
-  scope: modules reachable from ENG-CV and ENGEAP (ENCV), plus their prerequisite and substitute modules
+  scope: modules reachable from ENG-CV, ENG-LS and ENGEAP (ENCV), plus their prerequisite and substitute modules
   level_basis: "first digit of the module code, except the codes in LEVEL_OVERRIDES in scripts/build_catalogue.py"
   level_unverified: []
-  module_count: 120
+  module_count: 153
 
 modules:
   ACCT102:
@@ -89,6 +89,11 @@ modules:
     credits: 0
     level: 1
     blocks: [1, 2]
+  ELDV100:
+    name: English Language Development B
+    credits: 16
+    level: 1
+    blocks: [2]
   ENAG160:
     name: Augmented Engineering Design
     credits: 8
@@ -256,6 +261,11 @@ modules:
     name: Electrical Design 1
     credits: 8
     level: 1
+  ENEL2CA:
+    name: Computer Methods 1
+    credits: 8
+    level: 2
+    blocks: [1]
   ENEL4EB:
     name: Engineering Business
     credits: 8
@@ -294,6 +304,16 @@ modules:
     credits: 8
     level: 1
     blocks: [2]
+  ENME2CF:
+    name: Computer Fundamentals
+    credits: 8
+    level: 2
+    blocks: [1]
+  ENPD3PL:
+    name: Project Planning
+    credits: 16
+    level: 3
+    blocks: [1]
   ENPD7CL:
     name: Management of Construction Contracts
     credits: 8
@@ -304,20 +324,149 @@ modules:
     credits: 8
     level: 4
     blocks: [1]
+  ENSV1G1:
+    name: Geomatics I
+    credits: 16
+    level: 1
+    blocks: [1]
+  ENSV1G2:
+    name: Geomatics 2
+    credits: 16
+    level: 1
+    blocks: [2]
+  ENSV1GM:
+    name: Introduction to Geomorphology
+    credits: 8
+    level: 1
+    blocks: [2]
+  ENSV2CS:
+    name: Cadastral Surveying 1
+    credits: 16
+    level: 2
+    blocks: [1]
+  ENSV2HY:
+    name: Hydrographic Surveying
+    credits: 16
+    level: 2
+    blocks: [1]
+  ENSV2LY:
+    name: Layout Design
+    credits: 16
+    level: 2
+    blocks: [1]
   ENSV2SC:
     name: Survey Camp 2
     credits: 8
     level: 2
+    blocks: [2]
   ENSV2SE:
     name: Surveying Engineering
     credits: 16
     level: 2
+    blocks: [1]
+  ENSV2SV:
+    name: Spatial Modelling and Visualisation
+    credits: 16
+    level: 2
+    blocks: [1]
+  ENSV2T1:
+    name: Theory of Adjustments 1
+    credits: 16
+    level: 2
+    blocks: [1]
+  ENSV2T2:
+    name: Theory of Adjustments 2
+    credits: 16
+    level: 2
+    blocks: [2]
+  ENSV3CG:
+    name: Co-ordinate Systems & Geodetic Projections
+    credits: 16
+    level: 3
+    blocks: [2]
+  ENSV3CS:
+    name: Cadastral Surveying 2
+    credits: 16
+    level: 3
+    blocks: [2]
+  ENSV3PO:
+    name: Photogrammetry
+    credits: 16
+    level: 3
+    blocks: [1]
+  ENSV3SC:
+    name: Survey Camp 3
+    credits: 8
+    level: 3
+    blocks: [2]
+  ENSV3SE:
+    name: Engineering Surveying 2
+    credits: 16
+    level: 3
+    blocks: [2]
+  ENSV3SS:
+    name: Satellite Surveying
+    credits: 16
+    level: 3
+    blocks: [2]
+  ENSV4GY:
+    name: Geodesy
+    credits: 16
+    level: 4
+    blocks: [1]
+  ENSV4PE:
+    name: Precise Engineering Surveying
+    credits: 16
+    level: 4
+    blocks: [2]
+  ENSV4PL:
+    name: Planning Law
+    credits: 8
+    level: 4
+    blocks: [1]
+  ENSV4PO:
+    name: Photogrammetry 2
+    credits: 16
+    level: 4
+    blocks: [2]
+  ENSV4RM:
+    name: Research Methodology
+    credits: 8
+    level: 4
+    blocks: [1]
+  ENSV4SP:
+    name: Surveying & Mapping Project
+    credits: 32
+    level: 4
+    blocks: [2]
+  ENSV4TN:
+    name: Land Tenure
+    credits: 16
+    level: 4
+    blocks: [1]
+  ENVS120:
+    name: Environmental Systems
+    credits: 16
+    level: 1
+  ENVS211:
+    name: Geographic Information Systems
+    credits: 16
+    level: 2
+    blocks: [2]
+  ENVS316:
+    name: GIS & Remote Sensing
+    credits: 16
+    level: 3
     blocks: [1]
   FREN101:
     name: "French 1A: French for Beginners"
     credits: 16
     level: 1
     blocks: [1]
+  GEOG110:
+    name: Human Environments
+    credits: 16
+    level: 1
   GEOL215:
     name: Elements of Geology for Civil Engineers
     credits: 16
@@ -346,6 +495,10 @@ modules:
     credits: 16
     level: 1
     blocks: [2]
+  LAWP2PR:
+    name: Property
+    credits: 16
+    level: 2
   LAWS1AS:
     name: Aspects of South African Law
     credits: 16
@@ -355,6 +508,11 @@ modules:
     name: Foundations of SA Law
     credits: 16
     level: 1
+  LAWS2PR:
+    name: Property
+    credits: 16
+    level: 2
+    blocks: [2]
   LING101:
     name: Understanding Language
     credits: 16
@@ -509,6 +667,11 @@ modules:
     name: Electromagnetic Waves & Mod Phys (Augmented)
     credits: 32
     level: 1
+  PHYS251:
+    name: Optics & Wave Motion
+    credits: 8
+    level: 2
+    blocks: [1]
   POLS101:
     name: Introduction to Political Science
     credits: 16

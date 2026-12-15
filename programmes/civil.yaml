@@ -101,6 +101,12 @@ equivalences:
 # any key (or the whole block) to inherit the safe defaults in
 # programme_loader.DEFAULT_RULES.
 rules:
+  # DECISION (D-HB-13, Justin Pringle, 2026-12-15): University rule BR11. Every student first
+  # registered from 2024 must pass Critical Social Justice and Citizenship
+  # (EDSJ1CS, 0 credits) to complete the degree. Missing it holds the student
+  # for a person (REVIEW), never an automatic DC. Same for Civil, Augmented Civil
+  # and Land Surveying.
+  br11: {module: EDSJ1CS, name: Critical Social Justice and Citizenship, from_year: 2024}
   concession:            # when a near-miss may be conceded (eval_advice)
     min_gpa: 55          # credit-weighted average floor
     max_missing: 1       # requirements still short and eligible
@@ -225,6 +231,15 @@ rules:
       # on appeal, by their ERS wording) are red and count as a previous appeal. XACD
       # (final exclusion by AEACOM) is an exclusion. New codes: FPRP, FPRM red (like
       # FPRR); FPMP, FPMM red (like FPMA); XNFP an exclusion (like XNFA).
+      # DECISION (D-ERS-43, Justin Pringle, 2026-12-14; asked by the Head of Teaching and
+      # Learning): every FPMA decision records when the student next has a viable
+      # curriculum, defined as probation_target (56) credits they may register. The ERS
+      # check works it out for the two semesters after the run and gives the ITS comment
+      # "viable curriculum <year> s<semester>", or (Justin, 14 Dec) "no viable
+      # curriculum: <year> s1 <n>cr, <year> s2 <n>cr" with the credits open each semester.
+      # DECISION (D-ERS-42, Justin Pringle, 2026-12-14): excluded a second time is
+      # final. A possible exclusion for a student with any earlier XNFA (one reversed
+      # on appeal included) proposes XNF7, not XNFA (scripts/ers_check.py). FPMA stays FPMA.
       # DECISION (D-ERS-17, Justin Pringle, 2026-12-03): a student whose incoming
       # (prior) standing is an exclusion code (XNFA, XNF7, XACA, XAC, ...) and who is
       # readmitted enters tree C as red with probation conditions: the probation
@@ -685,3 +700,9 @@ health:
 # on their 885 periods: Civil rules 20.5%, Augmented rules 83.7% (decided).
 ers_by_access:
   ENGEAP: augmented_civil.yaml
+
+# DECISION (D-ERS-41, Justin Pringle, 2026-12-12): in the INITIAL ERS run, a
+# student with results in the run semester but no proposed code means ERS
+# proposes green. ITS prints a standing only once it proposes a code. The final
+# run is unchanged: a missing standing there still goes to a person.
+# Enforced in ers_check.initial_no_code_is_green().
