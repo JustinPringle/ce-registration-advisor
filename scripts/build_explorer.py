@@ -43,7 +43,7 @@ CONTACT = {
     "EMAIL": "justin.j.pringle@gmail.com",
     "CC": "pringlej@ukzn.ac.za",
     "SUBJECT": "CE-REG 2027",
-    "NAME": "Assoc. Prof. Justin Pringle, Programme Coordinator, Civil Engineering",
+    "NAME": "Prof Justin Pringle, Programme Coordinator, Civil Engineering",
     # The link students are given: the start page (index.html), which walks them
     # through the steps and opens the explorer. Plan links stay on explorer.html.
     "START": "https://justinpringle.github.io/ce-registration-advisor/",
@@ -130,7 +130,10 @@ def programme_payload(cur: dict) -> dict:
         # completion route), so the page does not carry it either.
         "rules": {"concession": (rules.get("concession") or {}),
                   "electives": (rules.get("electives") or {}),
-                  "timetable": (rules.get("timetable") or {})},
+                  "timetable": (rules.get("timetable") or {}),
+                  # BR11 (reg_advisor D-HB-13): the compulsory 0-credit module; the
+                  # plan text reminds the student, who knows their own first year.
+                  "br11": (rules.get("br11") or {})},
         "progression": progression,
         "equivalences": equivalences,
         "modules": modules,
@@ -197,6 +200,13 @@ def prereq_text(term) -> str:
     return ""
 
 
+def br11_note(b: dict) -> str:
+    """The BR11 reminder, worded once for the chatbot (plan_share.js says the same)."""
+    return (f"{b.get('name', b['module'])} ({b['module']}, 0 credits) is compulsory for every student "
+            f"first registered in {b['from_year']} or later, and needed to graduate. A student who "
+            f"has not passed it should register for it.")
+
+
 def write_student_files(payload: dict, out_dir: Path) -> None:
     """The chatbot instructions and the start page, from the same payload as the page.
 
@@ -223,6 +233,8 @@ def write_student_files(payload: dict, out_dir: Path) -> None:
                 f"{o} {payload['electiveCatalogue'].get(o, {}).get('name', '')}".strip() for o in opts))
         if p.get("refer"):
             rows.append("Arranged with the Programme Coordinator (the tool does not decide): " + ", ".join(p["refer"]))
+        if p["rules"].get("br11"):
+            rows.append(br11_note(p["rules"]["br11"]))
         blocks.append("\n".join(rows))
 
     fill = dict(CONTACT, BUILT=date.today().isoformat(), MODULES="\n\n".join(blocks),

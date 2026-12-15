@@ -59,8 +59,14 @@ and sends it himself. You never send, forward, trash or delete anything.**
      Never say how likely it is to succeed.
    - Never promises an outcome or a follow-up; says only that concessions are decided by an
      academic. Justin adds when they will hear.
-   - Ends: "Kind regards / Assoc. Prof. Justin Pringle / Programme Coordinator, Civil Engineering" and then
+   - Ends: "Kind regards / Prof Justin Pringle / Programme Coordinator, Civil Engineering" and then
      "(This reply was prepared with an AI assistant and checked by me before sending.)"
+   - **Known issue (Justin, 11 Dec 2026): CHEM181 / ENSV2SE timetable clash for Augmented
+     Programme (ENGEAP) Civil students.** Justin has asked the College administration to work
+     with timetabling to move Augmented Civil students to another CHEM181 group so they can take
+     ENSV2SE. Say this (as a request in progress, never as done), ask them not to postpone ENSV2SE
+     or change plans until it is confirmed, and mention the CAES form only as a fallback if
+     the change cannot be made. Skip the concession motivation points for this clash. Label *Needs Justin*.
 6. Label the thread:
    - **Needs Justin**: concession or exemption requests; the student disagrees with the explorer;
      any module marked Review, Timetable clash or Arranged with the Programme Coordinator that they

@@ -194,6 +194,14 @@ def electives_from_tx(cur: dict[str, Any], tx: dict[str, Any]) -> list[dict[str,
             if b["passed"] and code not in prescribed]
 
 
+def br11_owed(cur: dict[str, Any], tx: dict[str, Any]) -> bool:
+    """BR11 (D-HB-13): first registered in or after rules.br11.from_year and the
+    module (EDSJ1CS) not yet passed."""
+    br11 = (cur.get("rules") or {}).get("br11") or {}
+    return bool(br11) and (tx.get("first_year") or 0) >= br11["from_year"] \
+        and not R._has(tx, br11["module"])
+
+
 def classify_completion(cur: dict[str, Any], tx: dict[str, Any],
                         exemptions: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Return one student's completion picture: DC, DGOR, SHORT, REVIEW or None.
@@ -254,6 +262,14 @@ def classify_completion(cur: dict[str, Any], tx: dict[str, Any],
             and not zulu & {e.get("module_code") for e in exemptions or []}:
         review.append("REVIEW: isiZulu (BR9): mother-tongue student? "
                       "check with the isiZulu department")
+    # BR11: a module every student first registered from a given year must pass
+    # (Critical Social Justice, EDSJ1CS, from 2024). "First registered" is the
+    # earliest year on this student's record; an articulation student's earlier
+    # years may sit under another programme, so a miss goes to a person (REVIEW).
+    if br11_owed(cur, tx):
+        br11 = cur["rules"]["br11"]
+        review.append(f"REVIEW: {br11['module']} (BR11) not passed: compulsory for students "
+                      f"first registered from {br11['from_year']}")
     status: str | None = None
     if not academic_left:
         status = ("SHORT" if short else "REVIEW" if review
@@ -346,6 +362,36 @@ def semester2_open_credits(cur: dict[str, Any], rows: list[dict[str, Any]],
     open_ = sum(m["credits"] for m in a["can_register"] + a["timetable_clash"]
                 if m.get("year") == 1 and m.get("sem") == 2)
     return float(open_ if load is None else min(open_, load))
+
+
+def viable_curriculum(cur: dict[str, Any], rows: list[dict[str, Any]],
+                      after: tuple[int, int], need: float) -> dict[str, Any]:
+    """When an FPMA student next has a viable curriculum: the first of the two
+    semesters after `after` (year, semester) in which they may register at
+    least `need` credits (56, D-ERS-43). Counted: prescribed modules offered in
+    that semester (a year-long module in semester 1) whose prerequisites are
+    met, a timetable clash included. For the second semester, the first
+    semester's modules are taken as passed. Not counted: electives, and modules
+    needing a concession (shown, for a person).
+    -> {"year", "sem"} of the viable semester (None if neither), "credits" per
+    semester tried, "concession" credits per semester."""
+    tx_rows = _as_engine_rows(rows)
+    y, s = after
+    out: dict[str, Any] = {"year": None, "sem": None, "credits": [], "concession": []}
+    sem_of = lambda m: 1 if m.get("year_long") else m.get("sem")
+    for _ in range(2):
+        y, s = (y, 2) if s == 1 else (y + 1, 1)
+        a = R.eval_advice(cur, R.index_transcript(tx_rows, equivalences=cur.get("equivalences")))
+        mods = [m for m in a["can_register"] + a["timetable_clash"] if sem_of(m) == s]
+        got = sum(float(m.get("credits") or 0) for m in mods)
+        out["credits"].append({"year": y, "sem": s, "credits": got})
+        out["concession"].append(sum(float(m.get("credits") or 0)
+                                     for m in a["concession_possible"] if sem_of(m) == s))
+        if got >= need:
+            return {**out, "year": y, "sem": s}
+        tx_rows = tx_rows + [{"course_code": m["code"], "mark": 75, "result_code": "P"}
+                             for m in mods]
+    return out
 
 
 def _as_engine_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -53,6 +53,8 @@ same(Object.entries(PLAN.decode(wrapped, PAYLOAD).marks).sort(), Object.entries(
 const text = PLAN.report(RA, PAYLOAD, back, link);
 assert.ok(/PHYS151 .*mark 44.*May register \(repeat/.test(text), text);
 assert.ok(text.includes("not checked against the official record"));
+// BR11 (reg_advisor D-HB-13): the plan reminds the student about EDSJ1CS.
+assert.ok(/REMINDER: .*EDSJ1CS.*first registered in 2024 or later/.test(text), text);
 
 // 5. The command-line checker gives the same report as the page.
 const cli = execFileSync("node", [path.join(__dirname, "check_plan.js"), link], {encoding:"utf8"});

@@ -130,12 +130,19 @@ def index_transcript(results: list[dict[str, Any]],
         blk = str(r.get("block") or "")
         if blk in ("1", "2"):
             sems.add((r.get("calendar_year"), blk))
+    years = []
+    for r in results or []:
+        try:
+            years.append(int(r.get("calendar_year")))
+        except (TypeError, ValueError):
+            pass
     review -= passed_set              # a later pass settles a result held for a person
     return {"best": best, "attempts": attempts, "passed_set": passed_set, "review": review,
             "continuing": continuing - passed_set,
             "gpa": gpa, "gpa_passed": gpa_passed, "credits_passed": credits_passed,
             "credits_by_level": credits_by_level, "year_of_study": yos,
-            "semesters_registered": len(sems), "core_len": core_len}
+            "semesters_registered": len(sems), "core_len": core_len,
+            "first_year": min(years) if years else None}   # earliest year on record
 
 
 def _has(tx: dict[str, Any], code: str) -> bool:

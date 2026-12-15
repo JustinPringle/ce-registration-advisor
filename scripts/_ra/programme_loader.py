@@ -162,10 +162,15 @@ def load_programme(path: str, validate: bool = True, strict: bool = True,
     """
     if catalogue is None or isinstance(catalogue, str):
         catalogue = load_catalogue(catalogue)
-    if timetable is None or isinstance(timetable, str):
-        timetable = load_timetable(timetable)
     with open(path, encoding="utf-8") as fh:
         raw = yaml.safe_load(fh) or {}
+    # A programme with its own timetable names the file (in catalogue/) under
+    # rules.timetable.file; otherwise the School timetable, catalogue/timetable.yaml.
+    own = ((raw.get("rules") or {}).get("timetable") or {}).get("file")
+    if timetable is None and own:
+        timetable = os.path.join(os.path.dirname(DEFAULT_TIMETABLE), own)
+    if timetable is None or isinstance(timetable, str):
+        timetable = load_timetable(timetable)
 
     prog = dict(raw.get("programme") or {})
     # Declared divergences from the catalogue, applied as if the catalogue said
